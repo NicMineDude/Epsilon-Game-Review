@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epsilon Game Review</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2381b64c'/><text x='16' y='24' font-size='24' font-family='serif' text-anchor='middle' fill='white'>ε</text></svg>">
+<link rel="stylesheet" href="vendor/chessground/chessground.base.css">
+<link rel="stylesheet" href="vendor/chessground/chessground.cburnett.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <button id="home" class="brand" type="button"><span aria-hidden="true">ε</span> Epsilon Game Review</button>
+  <label class="depth">Analysis
+    <select id="depth">
+      <option value="12">Quick</option>
+      <option value="15" selected>Standard</option>
+      <option value="18">Deep (slow)</option>
+    </select>
+  </label>
+</header>
+
+<main id="start">
+  <h1>Review your chess games</h1>
+  <form id="user-form">
+    <label for="username">chess.com username</label>
+    <div class="row">
+      <input id="username" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <button class="primary">Get my games</button>
+    </div>
+  </form>
+  <details id="pgn-box">
+    <summary>Or paste a game (PGN)</summary>
+    <p class="muted">On chess.com, open a finished game, choose Share, then PGN, and copy the text.</p>
+    <form id="pgn-form">
+      <label for="pgn">PGN text</label>
+      <textarea id="pgn" rows="7" spellcheck="false"></textarea>
+      <div class="row">
+        <button class="primary">Review this game</button>
+        <label class="button">Open a .pgn file<input id="pgn-file" type="file" accept=".pgn,.txt" hidden></label>
+      </div>
+    </form>
+  </details>
+  <p id="start-message" role="status"></p>
+  <ul id="games"></ul>
+  <button id="more" type="button" hidden>Load older games</button>
+</main>
+
+<main id="review" hidden>
+  <section class="board-side">
+    <div class="player" id="top-player"></div>
+    <div class="board-row">
+      <div id="eval-bar" role="img"><div id="eval-white"></div><span id="eval-text"></span></div>
+      <div id="board"></div>
+    </div>
+    <div class="player" id="bottom-player"></div>
+  </section>
+  <section class="panel">
+    <div id="progress" hidden>
+      <span id="progress-text" role="status"></span>
+      <progress id="progress-bar" max="1" value="0"></progress>
+    </div>
+    <div id="coach" aria-live="polite"></div>
+    <div id="graph"></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-report" aria-controls="report" type="button">Report</button>
+      <button role="tab" id="tab-moves" aria-controls="moves" type="button">Moves</button>
+    </div>
+    <div class="scroll">
+      <div id="report" role="tabpanel" aria-labelledby="tab-report"></div>
+      <div id="moves" role="tabpanel" aria-labelledby="tab-moves"></div>
+    </div>
+    <nav class="controls" aria-label="Move through the game">
+      <button data-go="first" type="button" aria-label="First move">«</button>
+      <button data-go="prev" type="button" aria-label="Previous move">‹</button>
+      <button data-go="next" type="button" aria-label="Next move">›</button>
+      <button data-go="last" type="button" aria-label="Last move">»</button>
+      <button data-go="flip" type="button" aria-label="Flip board">⇅</button>
+    </nav>
+  </section>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
