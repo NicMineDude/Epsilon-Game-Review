@@ -1,50 +1,62 @@
-// Pure game-review logic: no DOM and no engine, so it can be tested in Node.
-// Scores are always from White's point of view: {cp: 35} or {mate: 3} / {mate: -2}.
+// Game parsing, move labels and accuracy. No DOM and no engine, so it also runs in Node.
+// Engine scores are stored from White's point of view: {cp: 35}, {mate: 3}, {mate: -2}.
 // A position that is already checkmate is {mate: 0, winner: 'w' | 'b'}.
 import { Chess } from '../vendor/chessjs/chess.js';
+import { CONFIG } from './config.js';
 
 export const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 export const NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 
+// glyph is standard chess notation; moves without one are printed plain.
 export const CLASSES = {
-  brilliant:  { label: 'Brilliant',  glyph: '!!', color: '#26c2a3', phrase: 'is brilliant' },
-  great:      { label: 'Great',      glyph: '!',  color: '#6f9fd0', phrase: 'is a great move' },
-  best:       { label: 'Best',       glyph: '★',  color: '#81b64c', phrase: 'is the best move' },
-  excellent:  { label: 'Excellent',  glyph: '✓✓', color: '#81b64c', phrase: 'is excellent' },
-  good:       { label: 'Good',       glyph: '✓',  color: '#95b776', phrase: 'is good' },
-  book:       { label: 'Book',       glyph: 'B',  color: '#c19a72', phrase: 'is a book move' },
-  forced:     { label: 'Forced',     glyph: '→',  color: '#97a09b', phrase: 'was the only legal move' },
-  inaccuracy: { label: 'Inaccuracy', glyph: '?!', color: '#f0c15c', phrase: 'is an inaccuracy' },
-  mistake:    { label: 'Mistake',    glyph: '?',  color: '#f09a53', phrase: 'is a mistake' },
-  miss:       { label: 'Miss',       glyph: '✕',  color: '#ff8176', phrase: 'is a missed chance' },
-  blunder:    { label: 'Blunder',    glyph: '??', color: '#f4534a', phrase: 'is a blunder' },
+  brilliant:  { label: 'Brilliant',  glyph: '!!', good: true },
+  great:      { label: 'Great',      glyph: '!',  good: true },
+  best:       { label: 'Best',       glyph: '',   good: true },
+  excellent:  { label: 'Excellent',  glyph: '',   good: true },
+  good:       { label: 'Good',       glyph: '',   good: true },
+  book:       { label: 'Book',       glyph: '' },
+  forced:     { label: 'Forced',     glyph: '' },
+  inaccuracy: { label: 'Inaccuracy', glyph: '?!', bad: true },
+  mistake:    { label: 'Mistake',    glyph: '?',  bad: true },
+  blunder:    { label: 'Blunder',    glyph: '??', bad: true },
 };
-export const BAD = new Set(['mistake', 'miss', 'blunder']);
 
-const other = c => (c === 'w' ? 'b' : 'w');
-const side = c => (c === 'w' ? 'White' : 'Black');
-const bookKey = fen => fen.split(' ').slice(0, 4).join(' ');
-const uciMove = uci => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+export const other = c => (c === 'w' ? 'b' : 'w');
+export const sideName = c => (c === 'w' ? 'White' : 'Black');
+export const bookKey = fen => fen.split(' ').slice(0, 4).join(' ');
+export const uciMove = uci => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 
-/** Chance of winning for `color`, 0..1 (Lichess's published win-percentage curve). */
-export function winChance(score, color = 'w') {
-  let white;
-  if (score.mate !== undefined) {
-    white = score.mate === 0 ? (score.winner === 'w' ? 1 : 0) : score.mate > 0 ? 1 : 0;
-  } else {
-    const cp = Math.max(-1000, Math.min(1000, score.cp));
-    white = 1 / (1 + Math.exp(-0.00368208 * cp));
-  }
-  return color === 'w' ? white : 1 - white;
+/** The score as the given player sees it: {cp}, {mate: n} (n > 0 means they mate), or {mate: 0, won}. */
+export function moverScore(score, color) {
+  const sign = color === 'w' ? 1 : -1;
+  if (score.mate === 0) return { mate: 0, won: score.winner === color };
+  if (score.mate !== undefined) return { mate: score.mate * sign };
+  return { cp: score.cp * sign || 0 };
 }
 
+/** Chance of winning for `color`, 0 to 100. */
+export function winPercent(score, color = 'w') {
+  const s = moverScore(score, color);
+  if (s.mate !== undefined) return (s.mate === 0 ? s.won : s.mate > 0) ? 100 : 0;
+  return 50 + 50 * (2 / (1 + Math.exp(-CONFIG.WIN_K * s.cp)) - 1);
+}
+
+/** For display, always from White's side: +1.2, −0.4, M3, −M2. */
 export function formatScore(score) {
   if (score.mate !== undefined) {
-    if (score.mate === 0) return score.winner === 'w' ? '1-0' : '0-1';
-    return `${score.mate < 0 ? '-' : ''}M${Math.abs(score.mate)}`;
+    if (score.mate === 0) return score.winner === 'w' ? '1–0' : '0–1';
+    return `${score.mate < 0 ? '−' : ''}M${Math.abs(score.mate)}`;
   }
-  const pawns = score.cp / 100;
-  return (pawns > 0 ? '+' : '') + pawns.toFixed(1);
+  const pawns = (Math.abs(score.cp) / 100).toFixed(1);
+  if (pawns === '0.0') return '0.0';
+  return (score.cp > 0 ? '+' : '−') + pawns;
+}
+
+function toMove(m) {
+  return {
+    san: m.san, uci: m.lan, before: m.before, after: m.after, color: m.color, piece: m.piece,
+    captured: m.captured, promotion: m.promotion, from: m.from, to: m.to, flags: m.flags,
+  };
 }
 
 export function parseGame(pgn) {
@@ -56,11 +68,13 @@ export function parseGame(pgn) {
     const m = /\[%clk ([\d:.]+)\]/.exec(comment ?? '');
     if (m) clocks[fen] = m[1].replace(/^0:/, '').replace(/\.\d+$/, '');
   }
-  const moves = chess.history({ verbose: true }).map(m => ({
-    san: m.san, uci: m.lan, before: m.before, after: m.after, color: m.color, piece: m.piece,
-    captured: m.captured, promotion: m.promotion, from: m.from, to: m.to, clock: clocks[m.after],
-  }));
+  const moves = chess.history({ verbose: true }).map(m => ({ ...toMove(m), clock: clocks[m.after] }));
   return { headers, moves, startFen: moves[0]?.before ?? chess.fen() };
+}
+
+/** One move played from a position. Throws if it is not legal there. */
+export function moveFromFen(fen, uci) {
+  return toMove(new Chess(fen).move(uciMove(uci)));
 }
 
 /** Final result of a finished position, or null when the engine should look at it. */
@@ -77,6 +91,9 @@ export function terminalScore(fen) {
  * pinned pieces are handled.
  */
 export function captureGain(chess, square) {
+  const target = chess.get(square);
+  if (!target || target.color === chess.turn()) return 0;
+  if (!chess.attackers(square, chess.turn()).length) return 0;
   const captures = chess.moves({ verbose: true }).filter(m => m.to === square && m.captured);
   if (!captures.length) return 0;
   captures.sort((a, b) => VALUE[a.piece] - VALUE[b.piece]);
@@ -87,7 +104,7 @@ export function captureGain(chess, square) {
   return Math.max(0, gain);
 }
 
-const pieces = (chess, color) => chess.board().flat().filter(p => p && p.color === color);
+export const piecesOf = (chess, color) => chess.board().flat().filter(p => p && p.color === color);
 
 /** Did this move deliberately give up a piece (not just a pawn)? */
 export function isSacrifice(move) {
@@ -100,7 +117,7 @@ export function isSacrifice(move) {
   } catch {
     before = null; // in check: cannot ask what was hanging before
   }
-  return pieces(after, move.color).some(p => {
+  return piecesOf(after, move.color).some(p => {
     if (p.type === 'p' || p.type === 'k') return false;
     if (captureGain(after, p.square) - won < 2) return false;
     if (p.square === move.to) return !before || captureGain(before, move.from) < 2;
@@ -108,142 +125,104 @@ export function isSacrifice(move) {
   });
 }
 
-/** Squares of valuable targets attacked at once by the piece that just moved to `square`. */
-function forkTargets(fen, square) {
-  const chess = new Chess(fen);
-  const attacker = chess.get(square);
-  if (!attacker) return [];
-  if (captureGain(chess, square) > 0) return []; // the forking piece can simply be taken
-  const victim = other(attacker.color);
-  const targets = pieces(chess, victim).filter(p =>
-    p.type !== 'p' && chess.attackers(p.square, attacker.color).includes(square) &&
-    (VALUE[p.type] > VALUE[attacker.type] || !chess.attackers(p.square, victim).length));
-  return targets.length >= 2 ? targets : [];
-}
-
-export function playUci(fen, uci) {
-  const chess = new Chess(fen);
-  const m = chess.move(uciMove(uci));
-  return { san: m.san, after: m.after, captured: m.captured, piece: m.piece, from: m.from, to: m.to, color: m.color };
-}
-
-export function lineToSan(fen, pv, limit = 8) {
+/** Engine moves (UCI) as steps the board can show. Stops at the first illegal one. */
+export function lineToSan(fen, pv, limit = CONFIG.engine.lineLength) {
   const chess = new Chess(fen);
   const out = [];
   for (const uci of pv.slice(0, limit)) {
     try {
       const m = chess.move(uciMove(uci));
-      out.push({ san: m.san, fen: m.after, from: m.from, to: m.to });
+      out.push({ san: m.san, uci: m.lan, fen: m.after, from: m.from, to: m.to });
     } catch { break; }
   }
   return out;
 }
 
-function classify(move, i, ctx) {
-  const { evals, book, stillBook, prev } = ctx;
-  const here = evals[i], next = evals[i + 1];
-  const [top, second] = here.lines;
-  const bestUci = top.pv[0];
-  const isBest = move.uci === bestUci || (next.lines[0].score.mate === 0);
-  const wpBest = winChance(top.score, move.color);
-  const wpAfter = isBest ? wpBest : winChance(next.lines[0].score, move.color);
-  const loss = Math.max(0, wpBest - wpAfter);
-  const done = cls => ({ cls, loss, isBest, bestUci });
+/** The same, starting from moves written in SAN. */
+export function sanLineSteps(fen, sans) {
+  const chess = new Chess(fen);
+  const out = [];
+  for (const san of sans) {
+    try {
+      const m = chess.move(san);
+      out.push({ san: m.san, uci: m.lan, fen: m.after, from: m.from, to: m.to });
+    } catch { break; }
+  }
+  return out;
+}
 
-  if (stillBook && bookKey(move.after) in book && loss < 0.1) return done('book');
+/**
+ * Label one move. `before` and `after` are the engine's evaluations of the positions
+ * either side of it; `prev` is the move played just before, if any.
+ */
+export function classifyMove({ move, before, after, inBook = false, prev = null }) {
+  const [top, second] = before.lines;
+  const bestUci = top.pv[0];
+  const delivered = after.lines[0].score.mate === 0; // the move itself is checkmate
+  const isBest = move.uci === bestUci || delivered;
+  const sBefore = moverScore(top.score, move.color);
+  const sAfter = moverScore(after.lines[0].score, move.color);
+  const winBefore = winPercent(top.score, move.color);
+  const winAfter = isBest ? winBefore : winPercent(after.lines[0].score, move.color);
+  const loss = Math.max(0, winBefore - winAfter);
+  const done = (cls, mateEvent = null) => ({ cls, loss, isBest, bestUci, winBefore, winAfter, mateEvent });
+  const { lossThresholds: t, mate, great, brilliant } = CONFIG;
+
+  if (inBook && loss < CONFIG.bookMaxLoss) return done('book');
   if (new Chess(move.before).moves().length === 1) return done('forced');
 
-  if (isBest || loss < 0.02) {
-    const wpSecond = second ? winChance(second.score, move.color) : wpBest;
-    if (wpAfter >= 0.5 && wpSecond < 0.95 && next.lines[0].score.mate !== 0 && isSacrifice(move)) return done('brilliant');
+  if (!isBest) {
+    const hadMate = sBefore.mate > 0, getsMated = sAfter.mate < 0, wasGettingMated = sBefore.mate < 0;
+    if (getsMated && !wasGettingMated) {
+      const cp = hadMate ? Infinity : sBefore.cp;
+      const cls = cp < mate.allowedMate.inaccuracyBelow ? 'inaccuracy' : cp < mate.allowedMate.mistakeBelow ? 'mistake' : 'blunder';
+      return done(cls, 'allowed');
+    }
+    if (hadMate && !(sAfter.mate > 0)) {
+      const cp = sAfter.cp;
+      const cls = cp > mate.lostMate.inaccuracyAbove ? 'inaccuracy' : cp > mate.lostMate.mistakeAbove ? 'mistake' : 'blunder';
+      return done(cls, 'lost');
+    }
+    if (hadMate) return done('excellent');        // still mating, perhaps a move slower
+    if (wasGettingMated) return done('good');     // lost either way
+  }
+
+  if (isBest || loss < CONFIG.excellentBelow) {
+    const winSecond = second ? winPercent(second.score, move.color) : winBefore;
+    if (winAfter >= brilliant.minWinAfter && winSecond < brilliant.secondChoiceBelow && !delivered && isSacrifice(move)) return done('brilliant');
     if (isBest) {
       const start = new Chess(move.before);
-      const obvious = (move.captured && (captureGain(start, move.to) > 0 || prev?.to === move.to)) || start.inCheck() || next.lines[0].score.mate === 0;
-      if (second && wpBest - wpSecond >= 0.15 && wpBest >= 0.45 && !obvious) return done('great');
+      const obvious = (move.captured && (captureGain(start, move.to) > 0 || prev?.to === move.to)) || start.inCheck() || delivered;
+      if (second && winBefore - winSecond >= great.secondChoiceWorseBy && winBefore >= great.minWinAfter && !obvious) return done('great');
       return done('best');
     }
     return done('excellent');
   }
-  if (loss < 0.05) return done('good');
-  if (loss < 0.1) return done('inaccuracy');
-  // The opponent just slipped and we let them off, without ending up worse ourselves.
-  if (prev && prev.loss >= 0.1 && wpAfter >= 0.4) return done('miss');
-  return done(loss < 0.2 ? 'mistake' : 'blunder');
+  if (loss < t.inaccuracy) return done('good');
+  if (loss < t.mistake) return done('inaccuracy');
+  return done(loss < t.blunder ? 'mistake' : 'blunder');
 }
 
-/** Plain-language reasons, checked against the actual position. */
-function explain(move, r, evals, i, prev) {
-  const me = side(move.color), them = side(other(move.color));
-  const notes = [], tags = [];
-  const next = evals[i + 1].lines[0], top = evals[i].lines[0];
-  const mateFor = (s, c) => s.mate !== undefined && s.mate !== 0 && (s.mate > 0) === (c === 'w');
-
-  if (move.san.endsWith('#')) return { notes: ['Checkmate. Game over!'], tags };
-
-  if (r.loss >= 0.05) {
-    if (mateFor(next.score, other(move.color)) && !mateFor(top.score, other(move.color))) {
-      const reply = next.pv[0] && playUci(move.after, next.pv[0]).san;
-      notes.push(`This lets ${them} force checkmate in ${Math.abs(next.score.mate)}${reply ? `, starting with ${reply}` : ''}.`);
-      tags.push('allowedMate');
-    } else if (next.pv[0]) {
-      const reply = playUci(move.after, next.pv[0]);
-      const gain = reply.captured ? captureGain(new Chess(move.after), reply.to) - (move.captured ? VALUE[move.captured] : 0) : 0;
-      const fork = forkTargets(reply.after, reply.to);
-      if (gain >= 1) {
-        notes.push(gain >= VALUE[reply.captured]
-          ? `${them} can win the ${NAME[reply.captured]} on ${reply.to} with ${reply.san}.`
-          : `${them} can win material with ${reply.san}.`);
-        if (gain >= 2) tags.push('hung');
-      } else if (fork.length) {
-        notes.push(`It allows ${reply.san}, attacking the ${fork.map(p => NAME[p.type]).join(' and the ')} at the same time.`);
-        tags.push('fork');
-      } else {
-        notes.push(`${them}'s strongest reply is ${reply.san}.`);
-      }
-    }
-    if (!r.isBest) {
-      const best = playUci(move.before, r.bestUci);
-      const gain = best.captured ? captureGain(new Chess(move.before), best.to) : 0;
-      const fork = forkTargets(best.after, best.to);
-      if (mateFor(top.score, move.color) && !mateFor(next.score, move.color)) {
-        notes.push(`${me} had a forced checkmate in ${Math.abs(top.score.mate)}, starting with ${best.san}.`);
-        tags.push('missedMate');
-      } else if (gain >= 1) {
-        notes.push(`${best.san} was better: it wins ${gain >= VALUE[best.captured] ? `the ${NAME[best.captured]} on ${best.to}` : 'material'}.`);
-        if (gain >= 2) tags.push('missedWin');
-      } else if (fork.length) {
-        notes.push(`${best.san} was better: it attacks the ${fork.map(p => NAME[p.type]).join(' and the ')} at the same time.`);
-        tags.push('missedWin');
-      } else {
-        notes.push(`${best.san} was better.`);
-      }
-    }
-    return { notes, tags };
-  }
-
-  const gain = move.captured ? captureGain(new Chess(move.before), move.to) : 0;
-  const fork = forkTargets(move.after, move.to);
-  if (r.cls === 'book') notes.push(r.opening ? `This is a known opening: ${r.opening}.` : 'A well-known opening move.');
-  else if (r.cls === 'brilliant') notes.push('It gives up material, but the engine agrees it works.');
-  else if (r.cls === 'great') notes.push('Every other move was clearly worse here.');
-  if (move.captured && prev?.captured && prev.to === move.to) notes.push(`It takes back on ${move.to}.`);
-  else if (gain >= VALUE[move.captured]) notes.push(`It wins the ${NAME[move.captured]} on ${move.to}.`);
-  else if (fork.length) notes.push(`It attacks the ${fork.map(p => NAME[p.type]).join(' and the ')} at the same time.`);
-  if (mateFor(next.score, move.color)) notes.push(`${me} can now force checkmate in ${Math.abs(next.score.mate)}.`);
-  if (!r.isBest && !['book', 'forced', 'brilliant'].includes(r.cls)) notes.push(`The engine slightly prefers ${playUci(move.before, r.bestUci).san}.`);
-  if (!notes.length && r.cls !== 'forced') notes.push('Stockfish would play this too.');
-  return { notes, tags };
+/** Which moves are still known opening theory, and the opening's name so far. */
+export function bookInfo(game, book) {
+  let inBook = true, opening = '';
+  return game.moves.map(move => {
+    const key = bookKey(move.after);
+    inBook = inBook && key in book;
+    if (inBook && book[key]) opening = book[key].replace(/^\S+ /, '');
+    return { inBook, opening };
+  });
 }
 
 const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
 
-/** Lichess's published accuracy formulas. */
+/** Lichess's published accuracy formula. `loss` is in win% points. */
 export function moveAccuracy(loss) {
-  return Math.max(0, Math.min(100, 103.1668 * Math.exp(-4.354 * loss) - 3.1669 + 1));
+  return Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669 + 1));
 }
 
-function gameAccuracy(moves, evals) {
-  const wins = evals.map(e => winChance(e.lines[0].score) * 100);
+export function gameAccuracy(moves, evals) {
+  const wins = evals.map(e => winPercent(e.lines[0].score));
   const size = Math.max(2, Math.min(8, Math.floor(moves.length / 10)));
   const out = { w: null, b: null };
   const weights = moves.map((_, i) => {
@@ -256,30 +235,9 @@ function gameAccuracy(moves, evals) {
     const idx = moves.map((m, i) => i).filter(i => moves[i].color === c);
     if (!idx.length) continue;
     const total = idx.reduce((s, i) => s + weights[i], 0);
-    const weighted = idx.reduce((s, i) => s + moves[i].accuracy * weights[i], 0) / total;
-    const harmonic = idx.length / idx.reduce((s, i) => s + 1 / Math.max(1, moves[i].accuracy), 0);
+    const weighted = idx.reduce((s, i) => s + moveAccuracy(moves[i].loss) * weights[i], 0) / total;
+    const harmonic = idx.length / idx.reduce((s, i) => s + 1 / Math.max(1, moveAccuracy(moves[i].loss)), 0);
     out[c] = (weighted + harmonic) / 2;
   }
   return out;
-}
-
-/** Combine parsed moves with one engine evaluation per position (moves.length + 1 of them). */
-export function reviewGame(game, evals, book) {
-  let stillBook = true, opening = '';
-  const moves = [];
-  game.moves.forEach((move, i) => {
-    const r = classify(move, i, { evals, book, stillBook, prev: moves[i - 1] });
-    const key = bookKey(move.after);
-    stillBook = stillBook && key in book;
-    if (stillBook && book[key]) opening = book[key];
-    r.opening = opening.replace(/^\S+ /, '');
-    moves.push({ ...move, ...r, ...explain(move, r, evals, i, moves[i - 1]), accuracy: moveAccuracy(r.loss), score: evals[i + 1].lines[0].score });
-  });
-  const counts = { w: {}, b: {} };
-  const tags = { w: {}, b: {} };
-  for (const m of moves) {
-    counts[m.color][m.cls] = (counts[m.color][m.cls] ?? 0) + 1;
-    for (const t of m.tags) tags[m.color][t] = (tags[m.color][t] ?? 0) + 1;
-  }
-  return { moves, counts, tags, opening, accuracy: gameAccuracy(moves, evals) };
 }

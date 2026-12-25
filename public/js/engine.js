@@ -1,4 +1,6 @@
 // A small pool of Stockfish workers. Each worker analyses one position at a time.
+import { CONFIG } from './config.js';
+
 const SCRIPT = new URL('../vendor/stockfish/stockfish-19-lite-single.js', import.meta.url);
 
 class Engine {
@@ -26,7 +28,7 @@ class Engine {
     return Promise.race([answer, this.failed]);
   }
 
-  async analyse({ startFen, uciMoves, turn }, { depth, multiPv = 2, maxMs = 8000 }) {
+  async analyse({ startFen, uciMoves, turn }, { depth, multiPv = CONFIG.engine.multiPv, maxMs = 8000 }) {
     await this.ready;
     const found = [];
     const sign = turn === 'w' ? 1 : -1;

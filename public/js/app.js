@@ -1,11 +1,18 @@
 import { Chessground } from '../vendor/chessground/chessground.min.js';
 import { Chess } from '../vendor/chessjs/chess.js';
+import { CONFIG } from './config.js';
 import { EnginePool } from './engine.js';
 import { listGames, listMonths, monthFile, splitPgn } from './chesscom.js';
-import { BAD, CLASSES, formatScore, lineToSan, parseGame, reviewGame, terminalScore, winChance } from './review.js';
+import { CLASSES, bookInfo, classifyMove, formatScore, gameAccuracy, lineToSan, parseGame, sanLineSteps, sideName, terminalScore, winPercent } from './review.js';
+import { collectFacts } from './facts.js';
+import { lessonsFor, templateExplanation } from './template.js';
 
 const $ = id => document.getElementById(id);
 const pool = new EnginePool();
+const KEY_MOMENTS = new Set(CONFIG.keyMoments);
+// Same values as the CSS variables; needed here for arrows and markers drawn on the board.
+const QUALITY = { brilliant: '#0b7a70', great: '#1f5fa8', inaccuracy: '#8a6d00', mistake: '#b85c00', blunder: '#b3261e', better: '#2f6f3e' };
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
@@ -15,15 +22,15 @@ const store = {
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === false) continue;
     if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
     else if (k === 'class') node.className = v;
-    else if (k === 'style') node.style.cssText = v;
     else node.setAttribute(k, v);
   }
-  node.append(...children.filter(c => c !== null && c !== undefined && c !== false));
+  node.append(...children.flat().filter(c => c !== null && c !== undefined && c !== false));
   return node;
 }
-const badge = (cls, small) => el('span', { class: `badge${small ? ' small' : ''}`, style: `background:${CLASSES[cls].color}`, 'aria-hidden': 'true' }, CLASSES[cls].glyph);
+const btn = (label, onclick, cls = '') => el('button', { type: 'button', class: cls, onclick }, label);
 
 let bookPromise;
 const loadBook = () => (bookPromise ??= fetch('data/openings.json').then(r => {
@@ -44,23 +51,28 @@ function message(text, isError = false) {
   $('start-message').className = isError ? 'error' : 'muted';
 }
 
+function pgnError(text) {
+  $('pgn-error').textContent = text;
+  $('pgn-error').hidden = !text;
+  if (text) $('pgn').setAttribute('aria-invalid', 'true');
+  else $('pgn').removeAttribute('aria-invalid');
+}
+
 const isMe = name => me !== '' && name.toLowerCase() === me.toLowerCase();
 const HOW = { checkmated: 'checkmate', resigned: 'resignation', timeout: 'time', abandoned: 'abandonment', repetition: 'repetition',
   stalemate: 'stalemate', agreed: 'agreement', insufficient: 'too few pieces', '50move': '50-move rule', timevsinsufficient: 'time, too few pieces' };
+const playerLabel = p => `${p.name}${p.rating ? ` (${p.rating})` : ''}`;
 
 function gameRow(g) {
   const mine = isMe(g.white.name) ? 'w' : isMe(g.black.name) ? 'b' : null;
-  let result = g.result, tone = 'drew';
-  if (mine && /^[01]-/.test(g.result)) {
-    const won = (g.result === '1-0') === (mine === 'w');
-    [result, tone] = won ? ['Won', 'won'] : ['Lost', 'lost'];
-  } else if (mine && g.result === '½-½') result = 'Draw';
-  const label = p => `${p.name}${p.rating ? ` (${p.rating})` : ''}`;
-  const who = mine ? `vs ${label(mine === 'w' ? g.black : g.white)}` : `${label(g.white)} vs ${label(g.black)}`;
-  const detail = [mine && `You were ${mine === 'w' ? 'White' : 'Black'}`, g.speed, HOW[g.how] && `by ${HOW[g.how]}`].filter(Boolean).join(', ');
+  let result = g.result.replace('-', '–');
+  if (mine && /^[01]-/.test(g.result)) result = (g.result === '1-0') === (mine === 'w') ? 'Won' : 'Lost';
+  else if (mine && g.result === '½-½') result = 'Draw';
+  const who = mine ? `${mine === 'w' ? 'White' : 'Black'} against ${playerLabel(mine === 'w' ? g.black : g.white)}` : `${playerLabel(g.white)} – ${playerLabel(g.black)}`;
+  const detail = [g.speed, HOW[g.how] && `by ${HOW[g.how]}`].filter(Boolean).join(', ');
   return el('li', {}, el('button', { class: 'game', type: 'button', onclick: () => openGame(g) },
-    el('span', { class: `result ${tone}` }, result),
-    el('span', {}, who, el('br'), el('span', { class: 'muted' }, detail)),
+    el('span', { class: 'result' }, result),
+    el('span', {}, who, detail ? el('span', { class: 'muted' }, ` · ${detail}`) : null),
     el('span', { class: 'when' }, g.date ? g.date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '')));
 }
 
@@ -77,7 +89,7 @@ async function loadMore(id = lookup) {
       $('games').append(...games.map(gameRow));
       added += games.length;
     }
-    message($('games').children.length ? 'Pick a game to review.' : 'No standard chess games found for this account.');
+    message($('games').children.length ? '' : 'No standard chess games found for this account.');
   } catch (err) {
     if (id !== lookup) return;
     message(err.message, true);
@@ -106,25 +118,31 @@ $('user-form').addEventListener('submit', async e => {
       const now = new Date();
       const link = (text, date) => el('a', { href: monthFile(me, date), target: '_blank', rel: 'noopener' }, text);
       $('start-message').append(' Download ', link("this month's games", now), ' or ',
-        link("last month's", new Date(now.getFullYear(), now.getMonth() - 1, 1)), ' instead, then choose "Open a .pgn file" above.');
-      $('pgn-box').open = true;
+        link("last month's", new Date(now.getFullYear(), now.getMonth() - 1, 1)), ' and open the file below.');
     }
   }
 });
 $('more').addEventListener('click', () => loadMore());
 
 function openPgnText(text) {
+  pgnError('');
+  if (!text.trim()) return pgnError('Paste a PGN first.');
   const games = splitPgn(text);
-  if (!games.length) return message('Paste a PGN first.', true);
   me = $('username').value.trim() || me;
-  if (games.length === 1) return openGame(games[0]);
+  if (games.length === 1) {
+    const problem = openGame(games[0]);
+    if (problem) pgnError(problem);
+    return;
+  }
   lookup++;
   months = [];
   $('more').hidden = true;
   $('games').replaceChildren(...games.map(gameRow));
-  message(`Found ${games.length} games. Pick one to review.`);
+  message(`${games.length} games in this file.`);
+  $('start-message').scrollIntoView({ block: 'nearest' });
 }
 $('pgn-form').addEventListener('submit', e => { e.preventDefault(); openPgnText($('pgn').value); });
+$('pgn').addEventListener('input', () => pgnError(''));
 $('pgn-file').addEventListener('change', async e => {
   const file = e.target.files[0];
   e.target.value = '';
@@ -135,55 +153,162 @@ $('depth').addEventListener('change', () => {
   if (s) openGame(s.entry);
 });
 
+// -------------------------------------------------------------- explanations
+
+// One entry per position + move + label, so nothing is asked for twice.
+const explanations = new Map();
+const queue = [];
+let running = 0;
+let server = { state: 'unknown', model: '' };
+fetch('api/status').then(r => (r.ok ? r.json() : Promise.reject())).then(j => { server = j; }).catch(() => { server = { state: 'offline', model: '' }; });
+
+const explanationKey = m => `${m.before}|${m.uci}|${m.cls}`;
+const localExplanation = (m, reason) => ({ ...templateExplanation(m.facts), source: 'template', reason });
+
+async function fetchExplanation(m, retry) {
+  try {
+    const res = await fetch('api/explain', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ fenBefore: m.before, uci: m.uci, cls: m.cls, inBook: m.facts.inBook, opening: m.facts.opening, prevCaptureOn: m.prevCaptureOn, before: m.evalBefore, after: m.evalAfter, retry }),
+    });
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    const value = await res.json();
+    if (typeof value.headline !== 'string' || typeof value.why !== 'string') throw new Error('unexpected answer');
+    if (value.source === 'llm') server.state = 'ok';
+    else if (value.reason === 'no_credentials' || value.reason === 'off') server.state = value.reason;
+    return value;
+  } catch {
+    if (server.state === 'unknown') server.state = 'offline';
+    return localExplanation(m, 'offline');
+  }
+}
+
+function pump() {
+  while (running < 3 && queue.length) {
+    const job = queue.shift();
+    running++;
+    job().finally(() => { running--; pump(); });
+  }
+}
+
+/** Make sure this move has, or is getting, an explanation. */
+function requestExplanation(m, { urgent = false, force = false } = {}) {
+  const key = explanationKey(m);
+  if (explanations.has(key) && !force) return;
+  // Book moves, forced moves and checkmate are stated, not argued: no model needed.
+  if (m.cls === 'book' || m.cls === 'forced' || m.facts.played.mate) {
+    explanations.set(key, { value: localExplanation(m, 'label') });
+    return;
+  }
+  const entry = { pending: true };
+  explanations.set(key, entry);
+  const job = async () => {
+    entry.value = await fetchExplanation(m, force);
+    entry.pending = false;
+    if (s && s.moves[s.ply - 1] === m) { renderExplain(); renderBoard(); }
+    if (s?.summary) renderSummary();
+  };
+  if (urgent) queue.unshift(job); else queue.push(job);
+  pump();
+}
+
 // --------------------------------------------------------------- review page
 
 let s = null;      // state of the open review
 let ground = null; // the board
 
-async function openGame(entry) {
+function readableParseError(err) {
+  const illegal = /Invalid move in PGN: (\S+)/.exec(err.message);
+  if (illegal && /^(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?|O-O(?:-O)?)[+#]?$/.test(illegal[1])) return `The move ${illegal[1]} isn't legal where it appears. The PGN may be cut off or edited.`;
+  if (err.message === 'no moves') return 'There are no moves in this PGN.';
+  return "This can't be read as a PGN. Copy the whole game, from the first [Event …] line to the result.";
+}
+
+/** Opens a game. Returns a message if it can't be read, otherwise nothing. */
+function openGame(entry) {
   let game;
   try {
     game = parseGame(entry.pgn);
     if (!game.moves.length) throw new Error('no moves');
-  } catch {
-    showStart();
-    return message("That game couldn't be read. Make sure you copied the whole PGN.", true);
+  } catch (err) {
+    return readableParseError(err);
   }
   s?.abort.abort();
   const state = s = {
-    entry, game, evals: [], review: null, ply: 0, tab: 'report', retry: null, line: null, error: '',
+    entry, game, evals: [], moves: [], book: [], summary: null, ply: 0, retry: null, line: null, error: '', progress: [0, 0],
     flipped: isMe(entry.black.name), mine: isMe(entry.white.name) ? 'w' : isMe(entry.black.name) ? 'b' : null,
     abort: new AbortController(),
   };
   $('start').hidden = true;
   $('review').hidden = false;
+  $('flip').hidden = false;
+  $('game-title').textContent = `${playerLabel(entry.white)} – ${playerLabel(entry.black)}, ${entry.result.replace('-', '–')}`;
   window.scrollTo(0, 0);
   ground ??= Chessground($('board'), {
-    animation: { duration: 180 }, draggable: { showGhost: true }, drawable: { enabled: true },
+    animation: { enabled: !reducedMotion.matches, duration: 120 },
+    draggable: { showGhost: false },
+    drawable: {
+      enabled: true,
+      brushes: Object.fromEntries(Object.entries(QUALITY).map(([key, color]) => [key, { key, color, opacity: 0.85, lineWidth: 9 }])),
+    },
     movable: { free: false, color: undefined, showDests: true, events: { after: onRetryMove } },
   });
   ground.redrawAll(); // the board may have been hidden, so measure it again
   render();
+  run(state);
+}
+
+async function run(state) {
   try {
-    const book = await loadBook();
+    state.book = bookInfo(state.game, await loadBook());
     await analyse(state);
     if (s !== state) return;
-    state.review = reviewGame(game, state.evals, book);
+    const { moves } = state;
+    const counts = { w: {}, b: {} };
+    for (const m of moves) counts[m.color][m.cls] = (counts[m.color][m.cls] ?? 0) + 1;
+    const lessons = c => lessonsFor(moves, c, { minCount: CONFIG.lessonMinCount, max: CONFIG.maxLessons });
+    state.summary = { accuracy: gameAccuracy(moves, state.evals), counts, lessons: { w: lessons('w'), b: lessons('b') } };
   } catch (err) {
     if (s !== state || state.abort.signal.aborted) return;
     console.error(err);
-    state.error = `The analysis stopped: ${err.message}`;
+    state.error = err.message;
   }
   render();
+}
+
+/** Label move i as soon as the positions either side of it have been evaluated. */
+function reviewMove(state, i) {
+  const move = state.game.moves[i];
+  if (!move || state.moves[i] || !state.evals[i] || !state.evals[i + 1]) return;
+  const before = state.evals[i], after = state.evals[i + 1];
+  const { inBook, opening } = state.book[i];
+  const result = classifyMove({ move, before, after, inBook, prev: state.game.moves[i - 1] });
+  const prev = state.game.moves[i - 1];
+  const prevCaptureOn = prev?.captured ? prev.to : null;
+  const facts = collectFacts({ move, result, before, after, inBook, opening, prevCaptureOn });
+  const reviewed = state.moves[i] = { ...move, ...result, facts, prevCaptureOn, evalBefore: before, evalAfter: after, score: after.lines[0].score };
+  if (KEY_MOMENTS.has(reviewed.cls)) requestExplanation(reviewed);
+}
+
+let renderQueued = false;
+function renderSoon() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => { renderQueued = false; render(); });
 }
 
 async function analyse(state) {
   const { game, evals, abort } = state;
   const depth = +$('depth').value;
   const uci = game.moves.map(m => m.uci);
-  const cacheKey = `eval1:${depth}:${game.startFen}:${uci.join('')}`;
+  const cacheKey = `eval3:${depth}:${game.startFen}:${uci.join('')}`;
   const cached = store.get(cacheKey);
-  if (cached) { state.evals = JSON.parse(cached); return; }
+  if (cached) {
+    state.evals = JSON.parse(cached);
+    game.moves.forEach((_, i) => reviewMove(state, i));
+    return;
+  }
 
   const fens = [game.startFen, ...game.moves.map(m => m.after)];
   const jobs = [], where = [];
@@ -192,12 +317,15 @@ async function analyse(state) {
     if (score) evals[i] = { lines: [{ score, pv: [] }] };
     else { jobs.push({ startFen: game.startFen, uciMoves: uci.slice(0, i), turn: fen.split(' ')[1] }); where.push(i); }
   });
-  let done = 0;
-  progress(0, jobs.length);
+  state.progress = [0, jobs.length];
+  renderSoon();
   await pool.run(jobs, { depth }, (j, result) => {
-    evals[where[j]] = result;
-    progress(++done, jobs.length);
-    if (where[j] === state.ply) renderEval();
+    const i = where[j];
+    evals[i] = result;
+    state.progress[0]++;
+    reviewMove(state, i - 1);
+    reviewMove(state, i);
+    renderSoon();
   }, abort.signal);
 
   const text = JSON.stringify(evals);
@@ -208,43 +336,53 @@ async function analyse(state) {
   }
 }
 
-function progress(done, total) {
-  $('progress-bar').value = total ? done / total : 1;
-  $('progress-text').textContent = `Stockfish is checking your moves: ${done} of ${total}`;
-}
-
 function showStart() {
   s?.abort.abort();
   s = null;
   ground?.setAutoShapes([]); // nothing to draw on a hidden board
   $('review').hidden = true;
+  $('flip').hidden = true;
+  $('game-title').textContent = '';
   $('start').hidden = false;
 }
 $('home').addEventListener('click', showStart);
+$('flip').addEventListener('click', () => { if (s) { s.flipped = !s.flipped; render(); } });
 
 const fenAt = ply => (ply === 0 ? s.game.startFen : s.game.moves[ply - 1].after);
-const colorName = c => (c === 'w' ? 'White' : 'Black');
+const moveNo = (m, i) => `${+s.game.startFen.split(' ')[5] + Math.floor((i + (s.game.moves[0].color === 'b' ? 1 : 0)) / 2)}${m.color === 'w' ? '.' : '…'}`;
+const withGlyph = m => m.san + (m.cls ? CLASSES[m.cls].glyph : '');
+const tone = m => (m.cls && CLASSES[m.cls].glyph ? `q-${m.cls}` : '');
 
-function badgeShape(square, cls) {
-  const { color, glyph } = CLASSES[cls];
+function marker(square, cls) {
+  const glyph = CLASSES[cls].glyph;
+  // Only fixed colours and fixed glyphs go into this markup.
   return { orig: square, customSvg: { center: 'orig', html:
-    `<g transform="translate(84 16)"><circle r="21" fill="${color}" stroke="#fff" stroke-width="3"/><text y="8" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="${glyph.length > 1 ? 20 : 25}" fill="#fff">${glyph}</text></g>` } };
+    `<g transform="translate(83 17)"><circle r="16" fill="${QUALITY[cls]}" stroke="#fff" stroke-width="2.5"/><text y="6.5" text-anchor="middle" font-family="Libre Franklin,Arial,sans-serif" font-weight="700" font-size="${glyph.length > 1 ? 17 : 20}" fill="#fff">${glyph}</text></g>` } };
 }
 
 function render() {
   if (!s) return;
-  $('progress').hidden = Boolean(s.review || s.error);
+  renderStatus();
   renderBoard();
   renderEval();
   renderPlayers();
-  renderCoach();
+  renderExplain();
   renderGraph();
-  renderReport();
   renderMoves();
+  renderSummary();
+}
+
+function renderStatus() {
+  const [done, total] = s.progress;
+  const analysing = !s.summary && !s.error;
+  $('progress').hidden = !analysing;
+  $('progress-bar').style.width = `${total ? (done / total) * 100 : 0}%`;
+  $('status-text').textContent = analysing ? (total ? `Analysing: ${done} of ${total} positions` : 'Starting the engine…')
+    : s.ply ? `Move ${Math.ceil(s.ply / 2)} of ${Math.ceil(s.game.moves.length / 2)}` : 'Start position';
 }
 
 function renderBoard() {
-  const move = s.review?.moves[s.ply - 1] ?? s.game.moves[s.ply - 1];
+  const move = s.moves[s.ply - 1] ?? s.game.moves[s.ply - 1];
   let fen = fenAt(s.ply), last = move && [move.from, move.to], shapes = [], movable = { color: undefined, dests: new Map() };
   if (s.line) {
     const step = s.line.steps[s.line.at];
@@ -257,32 +395,31 @@ function renderBoard() {
       const dests = new Map();
       for (const m of new Chess(fen).moves({ verbose: true })) dests.set(m.from, [...(dests.get(m.from) ?? []), m.to]);
       movable = { color: move.color === 'w' ? 'white' : 'black', dests };
-      if (s.retry.hint) shapes.push({ orig: move.bestUci.slice(0, 2), brush: 'green' });
+      if (s.retry.hint) shapes.push({ orig: move.bestUci.slice(0, 2), brush: 'better' });
     }
   } else if (move?.cls) {
-    if (!move.isBest && !['book', 'forced'].includes(move.cls)) shapes.push({ orig: move.bestUci.slice(0, 2), dest: move.bestUci.slice(2, 4), brush: 'green' });
-    shapes.push(badgeShape(move.to, move.cls));
+    if (CLASSES[move.cls].bad && !move.isBest) {
+      shapes.push({ orig: move.from, dest: move.to, brush: move.cls });
+      shapes.push({ orig: move.bestUci.slice(0, 2), dest: move.bestUci.slice(2, 4), brush: 'better' });
+    }
+    if (CLASSES[move.cls].glyph) shapes.push(marker(move.to, move.cls));
   }
   const chess = new Chess(fen);
   ground.set({
     fen, lastMove: last || undefined, orientation: s.flipped ? 'black' : 'white', turnColor: chess.turn() === 'w' ? 'white' : 'black',
-    check: chess.inCheck(), movable, viewOnly: false, selectable: { enabled: s.retry?.status === 'ask' },
+    check: chess.inCheck(), movable, selectable: { enabled: s.retry?.status === 'ask' },
   });
   ground.setAutoShapes(shapes);
 }
 
 function renderEval() {
-  if (!s) return;
-  const score = s.evals[s.ply]?.lines[0].score ?? { cp: 0 };
-  const known = Boolean(s.evals[s.ply]);
-  const white = winChance(score);
-  $('eval-white').style.height = `${Math.max(3, Math.min(97, white * 100))}%`;
+  const known = s.evals[s.ply];
+  const score = known?.lines[0].score ?? { cp: 0 };
+  const white = winPercent(score);
+  $('eval-white').style.height = `${Math.max(2, Math.min(98, white))}%`;
   $('eval-bar').classList.toggle('flipped', s.flipped);
-  $('eval-bar').setAttribute('aria-label', known ? `Evaluation ${formatScore(score)}` : 'Evaluation not ready');
-  const text = $('eval-text');
-  text.textContent = known ? formatScore(score).replace(/^[+-](?!M)/, '').replace(/^-M/, 'M') : '';
-  const atBottom = (white >= 0.5) !== s.flipped; // the number sits on the winning side's end
-  text.style.cssText = `${atBottom ? 'bottom' : 'top'}:4px;color:${white >= 0.5 ? '#14171a' : '#f1f1ea'}`;
+  $('eval-bar').setAttribute('aria-label', known ? `Evaluation ${formatScore(score)}, from White's side` : 'Evaluation not ready');
+  $('eval-text').textContent = known ? formatScore(score) : '';
 }
 
 function renderPlayers() {
@@ -290,78 +427,105 @@ function renderPlayers() {
     const p = c === 'w' ? s.entry.white : s.entry.black;
     const clock = s.game.moves.slice(0, s.ply).findLast(m => m.color === c)?.clock;
     node.replaceChildren(
-      el('span', {}, p.name, p.rating ? el('span', { class: 'muted' }, ` (${p.rating})`) : null),
+      el('span', {}, p.name, p.rating ? el('span', { class: 'rating' }, ` ${p.rating}`) : null),
       clock ? el('span', { class: 'clock' }, clock) : '');
   };
   strip($('top-player'), s.flipped ? 'w' : 'b');
   strip($('bottom-player'), s.flipped ? 'b' : 'w');
 }
 
-const btn = (label, onclick, primary) => el('button', { type: 'button', class: primary ? 'primary' : '', onclick }, label);
+const keyPlies = () => s.moves.map((m, i) => (m && KEY_MOMENTS.has(m.cls) ? i + 1 : 0)).filter(Boolean);
+const nextKey = () => keyPlies().find(p => p > s.ply) ?? null;
 
-/** Next serious error after the current move: yours if we know who you are, otherwise anyone's. */
-function nextError() {
-  const i = s.review.moves.findIndex((m, n) => n >= s.ply && BAD.has(m.cls) && (!s.mine || m.color === s.mine));
-  return i < 0 ? null : i + 1;
+function showLine(title, fen, steps) {
+  if (!steps.length) return;
+  s.line = { title, fen, steps, at: 0 };
+  s.retry = null;
+  render();
 }
 
-function renderCoach() {
-  const box = $('coach');
-  if (s.error) return box.replaceChildren(el('h2', {}, 'Analysis failed'), el('p', { class: 'error' }, s.error), btn('Try again', () => openGame(s.entry), true));
-  if (!s.review) return box.replaceChildren(el('h2', {}, 'Analysing your game'), el('p', { class: 'muted' }, 'You can step through the moves while you wait.'));
-
-  const move = s.review.moves[s.ply - 1];
+function renderExplain() {
+  const box = $('explain');
+  const show = (...nodes) => box.replaceChildren(...nodes.flat().filter(Boolean));
+  if (s.error) {
+    return show(el('h2', {}, 'The analysis stopped'), el('p', {}, `Stockfish reported a problem: ${s.error}`),
+      el('div', { class: 'actions' }, btn('Start again', () => openGame(s.entry), 'primary')));
+  }
   if (s.line) {
-    return box.replaceChildren(
-      el('h2', {}, 'Best line'),
-      el('div', { class: 'line' }, ...s.line.steps.map((step, i) => el('button', { type: 'button', class: i === s.line.at ? 'on' : '', onclick: () => { s.line.at = i; render(); } }, step.san))),
-      btn('Back to the game', () => { s.line = null; render(); }, true));
+    return show(el('h2', {}, s.line.title),
+      el('div', { class: 'line' }, s.line.steps.map((step, i) => el('button', { type: 'button', class: i === s.line.at ? 'on' : '', 'aria-current': i === s.line.at ? 'step' : undefined, onclick: () => { s.line.at = i; render(); } }, step.san))),
+      el('p', { class: 'muted' }, 'Step through with the arrow keys.'),
+      el('div', { class: 'actions' }, btn('Return to the game', () => { s.line = null; render(); }, 'primary')));
   }
-  if (s.retry) return renderRetry(box, move);
+  const i = s.ply - 1, move = s.moves[i], plain = s.game.moves[i];
+  if (s.retry) return renderRetry(show, move);
 
-  const next = nextError();
-  const jump = next && btn(s.mine ? 'My next mistake' : 'Next mistake', () => goTo(next), !move || !BAD.has(move.cls));
-  if (!move) {
-    return box.replaceChildren(
-      el('h2', {}, s.review.opening.replace(/^\S+ /, '') || 'Review ready'),
-      el('p', {}, next ? 'Step through with the arrow keys, or go straight to the moves that mattered.' : 'No big mistakes here. Step through with the arrow keys.'),
-      el('div', { class: 'row' }, jump));
+  if (!plain) {
+    const keys = keyPlies().length;
+    const opening = s.book.findLast(b => b.inBook && b.opening)?.opening;
+    return show(el('h2', {}, opening || 'Start position'),
+      el('p', {}, s.summary ? (keys ? `${keys} key moment${keys === 1 ? '' : 's'} in this game. Step through with the arrow keys, or go from one key moment to the next.` : 'No key moments: neither side made a serious error. Step through with the arrow keys.')
+        : 'The engine is checking each position. Moves are marked as they are checked, and you can step through the game meanwhile.'));
   }
-  const pv = s.evals[s.ply - 1].lines[0].pv;
-  box.replaceChildren(
-    el('h2', {}, badge(move.cls), `${move.san} ${CLASSES[move.cls].phrase}`, el('span', { class: 'score' }, formatScore(move.score))),
-    el('p', {}, move.notes.join(' ')),
-    el('div', { class: 'row' },
-      move.loss >= 0.05 && !move.isBest && btn('Try again', () => { s.retry = { status: 'ask' }; render(); }, true),
-      !move.isBest && move.cls !== 'book' && btn('Show best line', () => { s.line = { fen: move.before, steps: lineToSan(move.before, pv), at: 0 }; render(); }),
-      jump));
+  const label = `${moveNo(plain, i)}${plain.color === 'w' ? ' ' : ''}`;
+  if (!move) return show(el('h2', {}, `${label}${plain.san}`), el('p', { class: 'muted' }, 'Not checked yet.'));
+
+  requestExplanation(move, { urgent: true });
+  const entry = explanations.get(explanationKey(move));
+  const x = entry.value;
+  const bad = CLASSES[move.cls].bad, f = move.facts;
+  const meta = el('p', { class: 'meta' },
+    `${label}${move.san}`, el('b', { class: tone(move) }, CLASSES[move.cls].glyph), ' · ',
+    el('b', { class: tone(move) }, CLASSES[move.cls].label), ' · ',
+    `${formatScore(move.evalBefore.lines[0].score)} → ${formatScore(move.score)}`);
+
+  const betterSteps = !move.isBest && sanLineSteps(move.before, x?.line?.from === 'before' && x.line.moves[0] !== move.san ? x.line.moves : f.best.line);
+  const playedSteps = sanLineSteps(move.before, [move.san, ...(f.reply?.line ?? [])]);
+  const shownSteps = x?.line && (x.line.from === 'after' ? sanLineSteps(move.after, x.line.moves) : x.line.moves[0] === move.san ? sanLineSteps(move.before, x.line.moves) : null);
+  const actions = el('div', { class: 'actions' },
+    bad && !move.isBest && btn('Try again', () => { s.retry = { status: 'ask' }; render(); }, 'primary'),
+    betterSteps && move.cls !== 'book' && btn('Better line', () => showLine(`Better: ${f.best.san}`, move.before, betterSteps)),
+    bad ? playedSteps.length > 1 && btn('What it allowed', () => showLine(`After ${move.san}`, move.before, playedSteps))
+      : (shownSteps?.length > 1 || playedSteps.length > 1) && move.cls !== 'book' && btn('Show line', () => (x?.line?.from === 'after' ? showLine(`After ${move.san}`, move.after, shownSteps) : showLine(`After ${move.san}`, move.before, shownSteps ?? playedSteps))));
+
+  if (!x) {
+    // Engine results are known already; the wording is still on its way.
+    return show(el('h2', {}, `${move.san} ${bad ? `is ${move.cls === 'inaccuracy' ? 'an' : 'a'} ${move.cls}` : `is ${CLASSES[move.cls].label.toLowerCase()}`}`), meta,
+      el('p', { class: 'muted' }, bad && !move.isBest ? `The engine's choice was ${f.best.san}. Writing the explanation…` : 'Writing the explanation…'), actions);
+  }
+  const failed = x.source === 'template' && ['llm_error', 'validation', 'offline'].includes(x.reason) && server.state !== 'offline';
+  show(el('h2', {}, x.headline), meta, el('p', {}, x.why),
+    x.how_to_improve && el('p', { class: 'habit' }, x.how_to_improve), actions,
+    failed && el('p', { class: 'note' }, 'A written explanation could not be produced for this move, so this one is assembled from the engine’s facts. ',
+      btn('Try once more', () => { requestExplanation(move, { urgent: true, force: true }); renderExplain(); }, 'text-button')));
 }
 
-function renderRetry(box, move) {
+function renderRetry(show, move) {
   const r = s.retry;
-  const quit = btn('Back to the game', () => { s.retry = null; render(); });
-  const again = btn('Try another move', () => { s.retry = { status: 'ask' }; render(); }, true);
+  const quit = cls => btn('Return to the game', () => { s.retry = null; render(); }, cls);
   if (r.status === 'ask') {
-    return box.replaceChildren(el('h2', {}, `Find a better move for ${colorName(move.color)}`),
-      el('p', {}, `${move.san} was played in the game. Make your move on the board.`),
-      el('div', { class: 'row' }, !r.hint && btn('Hint', () => { r.hint = true; render(); }), quit));
+    return show(el('h2', {}, `Find a better move for ${sideName(move.color)}`),
+      el('p', {}, `${move.san} was played here. Make a move on the board.`),
+      el('div', { class: 'actions' }, !r.hint && btn('Show which piece', () => { r.hint = true; render(); }), quit()));
   }
-  if (r.status === 'checking') return box.replaceChildren(el('h2', {}, `Checking ${r.tried.san}…`));
+  if (r.status === 'checking') return show(el('h2', {}, `Checking ${r.tried.san}…`));
+  const again = btn('Try another move', () => { s.retry = { status: 'ask' }; render(); }, 'primary');
   const [title, text] = {
-    best: [`${r.tried.san} is the best move`, 'You found it.'],
-    good: [`${r.tried.san} works too`, `The engine likes ${lineToSan(move.before, [move.bestUci])[0].san} a little more.`],
-    wrong: [`${r.tried.san} isn't it`, 'It still gives away too much. Look for checks, captures and threats first.'],
-    error: ['Could not check that move', 'Stockfish stopped. Try the move again.'],
+    best: [`${r.tried.san} is the engine's first choice`, 'That is the move.'],
+    good: [`${r.tried.san} is good enough`, `It is within a hair of ${move.facts.best.san}, the engine's first choice.`],
+    wrong: [`${r.tried.san} is not it`, 'It still gives too much away. Look at checks, captures and threats first.'],
+    error: ['That move could not be checked', 'The engine stopped. Try the move again.'],
   }[r.status];
   const solved = r.status === 'best' || r.status === 'good';
-  if (solved) quit.className = 'primary';
-  box.replaceChildren(el('h2', {}, title), el('p', {}, text), el('div', { class: 'row' }, !solved && again, quit));
+  show(el('h2', {}, title), el('p', {}, text), el('div', { class: 'actions' }, !solved && again, quit(solved ? 'primary' : '')));
 }
 
 async function onRetryMove(from, to) {
-  const state = s, move = s?.review?.moves[s.ply - 1];
+  const state = s, move = s?.moves[s.ply - 1];
   if (!state?.retry || !move) return;
-  const m = new Chess(move.before).move({ from, to, promotion: 'q' });
+  const pawn = new Chess(move.before).get(from)?.type === 'p' && /[18]$/.test(to);
+  const promotion = pawn ? (move.bestUci.startsWith(from + to) && move.bestUci[4]) || 'q' : undefined;
+  const m = new Chess(move.before).move({ from, to, promotion });
   const attempt = state.retry = { status: 'checking', tried: { san: m.san, after: m.after, from, to } };
   const finish = status => {
     if (s !== state || state.retry !== attempt) return;
@@ -377,8 +541,7 @@ async function onRetryMove(from, to) {
       await pool.run([{ startFen: state.game.startFen, uciMoves, turn: m.after.split(' ')[1] }],
         { depth: +$('depth').value, multiPv: 1 }, (_, r) => { score = r.lines[0].score; }, state.abort.signal);
     }
-    const best = winChance(state.evals[state.ply - 1].lines[0].score, move.color);
-    finish(best - winChance(score, move.color) < 0.05 ? 'good' : 'wrong');
+    finish(move.winBefore - winPercent(score, move.color) < CONFIG.retryAcceptWithin ? 'good' : 'wrong');
   } catch (err) {
     if (!state.abort.signal.aborted) { console.error(err); finish('error'); }
   }
@@ -386,94 +549,105 @@ async function onRetryMove(from, to) {
 
 function renderGraph() {
   const box = $('graph');
-  box.hidden = !s.review;
-  if (!s.review) return;
-  const n = s.game.moves.length;
-  const x = i => (i / n) * 400, y = i => 72 - winChance(s.evals[i].lines[0].score) * 72;
-  const points = s.evals.map((_, i) => `${x(i).toFixed(1)},${y(i).toFixed(1)}`).join(' ');
-  const dots = s.review.moves.map((m, i) => (BAD.has(m.cls) || m.cls === 'brilliant' || m.cls === 'great') && (!s.mine || m.color === s.mine)
-    ? `<line x1="${x(i + 1)}" x2="${x(i + 1)}" y1="${y(i + 1)}" y2="${y(i + 1)}" stroke="${CLASSES[m.cls].color}" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` : '').join('');
+  const n = s.game.moves.length, H = 44;
+  const x = i => (i / n) * 400, y = i => H - (winPercent(s.evals[i].lines[0].score) / 100) * H;
+  let known = 0;
+  while (known <= n && s.evals[known]) known++;
+  const points = Array.from({ length: known }, (_, i) => `${x(i).toFixed(1)},${y(i).toFixed(1)}`).join(' ');
+  const dots = s.moves.map((m, i) => (m && KEY_MOMENTS.has(m.cls) && s.evals[i + 1]
+    ? `<line x1="${x(i + 1)}" x2="${x(i + 1)}" y1="${y(i + 1)}" y2="${y(i + 1)}" stroke="${QUALITY[m.cls]}" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` : '')).join('');
   // Only numbers and fixed colours go into this markup.
-  box.innerHTML = `<svg viewBox="0 0 400 72" preserveAspectRatio="none" role="img" aria-label="Who was winning after each move. Higher is better for White.">
-    <polygon points="0,72 ${points} 400,72" fill="#e4e5dd"/><line x1="0" x2="400" y1="36" y2="36" stroke="#7d868a" vector-effect="non-scaling-stroke"/>
-    <line x1="${x(s.ply)}" x2="${x(s.ply)}" y1="0" y2="72" stroke="#81b64c" stroke-width="2" vector-effect="non-scaling-stroke"/>${dots}</svg>`;
+  box.innerHTML = `<svg viewBox="0 0 400 ${H}" preserveAspectRatio="none" role="img" aria-label="Evaluation through the game. The light area is White's share; click to jump to a move.">
+    <rect width="400" height="${H}" fill="#7d8a97"/>
+    ${known ? `<polygon points="0,${H} ${points} ${x(known - 1).toFixed(1)},${H}" fill="#f3f2ee"/>` : ''}
+    <line x1="0" x2="400" y1="${H / 2}" y2="${H / 2}" stroke="#15171a" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>
+    ${dots}<line x1="${x(s.ply)}" x2="${x(s.ply)}" y1="0" y2="${H}" stroke="#15171a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
   box.firstChild.addEventListener('click', e => {
     const r = e.currentTarget.getBoundingClientRect();
     goTo(Math.round(((e.clientX - r.left) / r.width) * n));
   });
 }
 
-const LESSONS = {
-  hung: n => `Pieces lost to a capture: ${n}. Before you move, check what your opponent can take.`,
-  missedWin: n => `Chances to win material missed: ${n}. Look at every capture before choosing a move.`,
-  allowedMate: n => `Forced checkmates allowed: ${n}. Check which checks your opponent has next.`,
-  missedMate: n => `Forced checkmates missed: ${n}. When you're attacking, look at every check first.`,
-  fork: n => `Double attacks allowed: ${n}. Watch for one enemy piece hitting two of yours.`,
-};
-
-function renderReport() {
-  const box = $('report');
-  if (!s.review) return box.replaceChildren(el('p', { class: 'muted' }, 'Your report appears here when the analysis finishes.'));
-  const { accuracy, counts, tags } = s.review;
-  const pct = v => (v === null ? '–' : v.toFixed(1));
-  const cell = n => el('td', { class: n ? '' : 'zero' }, String(n ?? 0));
-  const parts = [el('table', {},
-    el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', { scope: 'col' }, s.entry.white.name), el('th', {}, ''), el('th', { scope: 'col' }, s.entry.black.name))),
-    el('tbody', {},
-      el('tr', { class: 'accuracy' }, el('th', { scope: 'row' }, 'Accuracy'), el('td', {}, pct(accuracy.w)), el('td'), el('td', {}, pct(accuracy.b))),
-      ...Object.keys(CLASSES).filter(c => c !== 'forced' || counts.w.forced || counts.b.forced).map(c =>
-        el('tr', {}, el('th', { scope: 'row' }, CLASSES[c].label), cell(counts.w[c]), el('td', {}, badge(c, true)), cell(counts.b[c])))))];
-  for (const c of s.mine ? [s.mine] : ['w', 'b']) {
-    const found = Object.entries(tags[c]).sort((a, b) => b[1] - a[1]).slice(0, 3);
-    if (found.length) parts.push(el('h3', {}, s.mine ? 'What to work on' : `What ${colorName(c)} can work on`), el('ul', {}, ...found.map(([t, n]) => el('li', {}, LESSONS[t](n)))));
-  }
-  box.replaceChildren(...parts);
-}
-
 function renderMoves() {
-  const list = s.review?.moves ?? s.game.moves;
   const rows = [];
-  const firstNo = +s.game.startFen.split(' ')[5];
-  const offset = list[0].color === 'b' ? 1 : 0;
-  list.forEach((m, i) => {
-    if (m.color === 'w' || i === 0) rows.push(el('div', { class: 'pair' }, el('span', {}, `${firstNo + Math.floor((i + offset) / 2)}.`), m.color === 'b' ? el('span', {}, '…') : null));
-    rows.at(-1).append(el('button', { type: 'button', class: `move${s.ply === i + 1 ? ' on' : ''}`, ...(m.cls && { title: CLASSES[m.cls].label }), onclick: () => goTo(i + 1) },
-      m.cls ? badge(m.cls, true) : null, m.san));
+  s.game.moves.forEach((plain, i) => {
+    const m = s.moves[i];
+    if (plain.color === 'w' || i === 0) rows.push(el('div', { class: 'pair' }, el('span', {}, moveNo(plain, i).replace('…', '.')), plain.color === 'b' ? el('span', {}, '…') : null));
+    rows.at(-1).append(el('button', {
+      type: 'button', class: `move ${m ? tone(m) : 'pending'}${s.ply === i + 1 ? ' on' : ''}`,
+      title: m ? CLASSES[m.cls].label : undefined, 'aria-current': s.ply === i + 1 ? 'true' : undefined, onclick: () => goTo(i + 1),
+    }, m ? withGlyph(m) : plain.san));
   });
-  $('moves').replaceChildren(...rows);
-  for (const t of ['report', 'moves']) {
-    $(t).hidden = s.tab !== t;
-    $(`tab-${t}`).setAttribute('aria-selected', String(s.tab === t));
-  }
-  const on = $('moves').querySelector('.on');
-  if (on && s.tab === 'moves') {
+  const box = $('moves');
+  const top = box.scrollTop;
+  box.replaceChildren(...rows);
+  box.scrollTop = top;
+  const on = box.querySelector('.on');
+  if (on) {
     // Scroll only the list, never the whole page.
-    const scroller = $('moves').parentElement, a = on.getBoundingClientRect(), b = scroller.getBoundingClientRect();
-    if (a.top < b.top || a.bottom > b.bottom) scroller.scrollTop += a.top - b.top - b.height / 2;
+    const a = on.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (a.top < b.top || a.bottom > b.bottom) box.scrollTop += a.top - b.top - b.height / 2;
   }
 }
-for (const t of ['report', 'moves']) $(`tab-${t}`).addEventListener('click', () => { s.tab = t; renderMoves(); });
+
+function renderSummary() {
+  const box = $('summary');
+  if (!s.summary) return box.replaceChildren();
+  const { accuracy, counts, lessons } = s.summary;
+  const cell = n => el('td', { class: n ? '' : 'zero' }, String(n ?? 0));
+  const rows = ['brilliant', 'great', 'best', 'inaccuracy', 'mistake', 'blunder'];
+  const table = el('table', {},
+    el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', { scope: 'col' }, s.entry.white.name), el('th', { scope: 'col' }, s.entry.black.name))),
+    el('tbody', {},
+      el('tr', { class: 'accuracy' }, el('th', { scope: 'row' }, 'Accuracy'), ...['w', 'b'].map(c => el('td', {}, accuracy[c] === null ? '–' : accuracy[c].toFixed(1)))),
+      rows.map(c => el('tr', {}, el('th', { scope: 'row', class: CLASSES[c].glyph ? `q-${c}` : '' }, `${CLASSES[c].label} ${CLASSES[c].glyph}`), cell(counts.w[c]), cell(counts.b[c])))));
+
+  const lessonList = c => (lessons[c].length
+    ? el('ol', {}, lessons[c].map(l => el('li', {}, l.text, el('br'), l.plies.map(p => {
+      const m = s.moves[p - 1];
+      return btn(`${moveNo(m, p - 1)}${m.color === 'w' ? ' ' : ''}${withGlyph(m)}`, () => { goTo(p); window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' }); }, `text-button ${tone(m)}`);
+    }))))
+    : el('p', { class: 'muted' }, 'No error repeated itself in this game, so there is no pattern to report.'));
+  const name = c => (c === 'w' ? s.entry.white.name : s.entry.black.name);
+  const lessonNodes = s.mine ? [lessonList(s.mine)] : ['w', 'b'].flatMap(c => [el('h3', {}, name(c)), lessonList(c)]);
+
+  const sources = s.moves.map(m => explanations.get(explanationKey(m))?.value).filter(v => v && v.reason !== 'label');
+  const written = sources.some(v => v.source === 'llm');
+  const note = written ? `Explanations are written by ${server.model || 'a language model'} from the engine's verified facts, and checked against them.`
+    : server.state === 'offline' ? "Explanations are assembled from the engine's facts. Start the site with npm start to get written ones."
+      : ['no_credentials', 'off'].includes(server.state) ? "Explanations are assembled from the engine's facts. Written ones need an Anthropic API key; see the README."
+        : '';
+  box.replaceChildren(el('div', {},
+    el('div', {}, el('h2', {}, 'Summary'), table),
+    el('div', {}, el('h2', {}, s.mine ? 'Lessons from this game' : 'Lessons'), lessonNodes, note && el('p', { class: 'note' }, note))));
+}
 
 function goTo(ply) {
   s.ply = Math.max(0, Math.min(s.game.moves.length, ply));
   s.retry = s.line = null;
-  if (s.ply > 0) s.tab = 'moves';
   render();
 }
 
 function act(what) {
   if (!s) return;
-  if (what === 'flip') { s.flipped = !s.flipped; return render(); }
-  if (s.line) {
+  if (s.line && what !== 'key') {
     const last = s.line.steps.length - 1;
     s.line.at = { first: 0, prev: Math.max(-1, s.line.at - 1), next: Math.min(last, s.line.at + 1), last }[what];
     return render();
+  }
+  if (what === 'key') {
+    const next = nextKey();
+    return next ? goTo(next) : undefined;
   }
   goTo({ first: 0, prev: s.ply - 1, next: s.ply + 1, last: s.game.moves.length }[what]);
 }
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => act(b.dataset.go)));
 document.addEventListener('keydown', e => {
   if (!s || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-  const what = { ArrowLeft: 'prev', ArrowRight: 'next', ArrowUp: 'first', ArrowDown: 'last', f: 'flip' }[e.key];
+  const what = { ArrowLeft: 'prev', ArrowRight: 'next', ArrowUp: 'first', ArrowDown: 'last', n: 'key' }[e.key];
   if (what) { e.preventDefault(); act(what); }
+  else if (e.key === 'f') { s.flipped = !s.flipped; render(); }
 });
+
+// For checking the page from a test or the console.
+window.epsilon = { state: () => s, explanation: m => explanations.get(explanationKey(m))?.value };
