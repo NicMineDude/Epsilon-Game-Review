@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 const pool = new EnginePool();
 const KEY_MOMENTS = new Set(CONFIG.keyMoments);
 // Same values as the CSS variables; needed here for arrows and markers drawn on the board.
-const QUALITY = { brilliant: '#0b7a70', great: '#1f5fa8', inaccuracy: '#8a6d00', mistake: '#b85c00', blunder: '#b3261e', better: '#2f6f3e' };
+const QUALITY = { brilliant: '#26c2a3', great: '#5b93d0', inaccuracy: '#e0a92e', mistake: '#ee8a3a', blunder: '#f4534a', better: '#81b64c' };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -30,6 +30,10 @@ function el(tag, props = {}, ...children) {
   node.append(...children.flat().filter(c => c !== null && c !== undefined && c !== false));
   return node;
 }
+// Round badges, as on the board: every label has one.
+const BADGE = { brilliant: '!!', great: '!', best: '★', excellent: '✓', good: '✓', book: 'B', forced: '→', inaccuracy: '?!', mistake: '?', blunder: '??' };
+const BADGE_COLOR = { brilliant: '#26c2a3', great: '#5b93d0', best: '#81b64c', excellent: '#81b64c', good: '#95b776', book: '#c19a72', forced: '#97a09b', inaccuracy: '#e0a92e', mistake: '#ee8a3a', blunder: '#f4534a' };
+const badge = (cls, small) => el('span', { class: `badge b-${cls}${small ? ' small' : ''}`, 'aria-hidden': 'true' }, BADGE[cls]);
 const btn = (label, onclick, cls = '') => el('button', { type: 'button', class: cls, onclick }, label);
 
 let bookPromise;
@@ -65,14 +69,16 @@ const playerLabel = p => `${p.name}${p.rating ? ` (${p.rating})` : ''}`;
 
 function gameRow(g) {
   const mine = isMe(g.white.name) ? 'w' : isMe(g.black.name) ? 'b' : null;
-  let result = g.result.replace('-', '–');
-  if (mine && /^[01]-/.test(g.result)) result = (g.result === '1-0') === (mine === 'w') ? 'Won' : 'Lost';
-  else if (mine && g.result === '½-½') result = 'Draw';
-  const who = mine ? `${mine === 'w' ? 'White' : 'Black'} against ${playerLabel(mine === 'w' ? g.black : g.white)}` : `${playerLabel(g.white)} – ${playerLabel(g.black)}`;
-  const detail = [g.speed, HOW[g.how] && `by ${HOW[g.how]}`].filter(Boolean).join(', ');
+  let result = g.result, tone = 'drew';
+  if (mine && /^[01]-/.test(g.result)) {
+    const won = (g.result === '1-0') === (mine === 'w');
+    [result, tone] = won ? ['Won', 'won'] : ['Lost', 'lost'];
+  } else if (mine && g.result === '½-½') result = 'Draw';
+  const who = mine ? `vs ${playerLabel(mine === 'w' ? g.black : g.white)}` : `${playerLabel(g.white)} vs ${playerLabel(g.black)}`;
+  const detail = [mine && `You were ${mine === 'w' ? 'White' : 'Black'}`, g.speed, HOW[g.how] && `by ${HOW[g.how]}`].filter(Boolean).join(', ');
   return el('li', {}, el('button', { class: 'game', type: 'button', onclick: () => openGame(g) },
-    el('span', { class: 'result' }, result),
-    el('span', {}, who, detail ? el('span', { class: 'muted' }, ` · ${detail}`) : null),
+    el('span', { class: `result ${tone}` }, result),
+    el('span', {}, who, el('br'), el('span', { class: 'muted' }, detail)),
     el('span', { class: 'when' }, g.date ? g.date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '')));
 }
 
@@ -159,13 +165,15 @@ $('depth').addEventListener('change', () => {
 const explanations = new Map();
 const queue = [];
 let running = 0;
-let server = { state: 'unknown', model: '' };
-fetch('api/status').then(r => (r.ok ? r.json() : Promise.reject())).then(j => { server = j; }).catch(() => { server = { state: 'offline', model: '' }; });
+const remote = CONFIG.remoteExplanationHosts.includes(location.hostname);
+let server = { state: remote ? 'unknown' : 'static', model: '' };
+if (remote) fetch('api/status').then(r => (r.ok ? r.json() : Promise.reject())).then(j => { server = j; }).catch(() => { server = { state: 'offline', model: '' }; });
 
 const explanationKey = m => `${m.before}|${m.uci}|${m.cls}`;
 const localExplanation = (m, reason) => ({ ...templateExplanation(m.facts), source: 'template', reason });
 
 async function fetchExplanation(m, retry) {
+  if (!remote) return localExplanation(m, 'static');
   try {
     const res = await fetch('api/explain', {
       method: 'POST',
@@ -354,10 +362,10 @@ const withGlyph = m => m.san + (m.cls ? CLASSES[m.cls].glyph : '');
 const tone = m => (m.cls && CLASSES[m.cls].glyph ? `q-${m.cls}` : '');
 
 function marker(square, cls) {
-  const glyph = CLASSES[cls].glyph;
+  const glyph = BADGE[cls];
   // Only fixed colours and fixed glyphs go into this markup.
   return { orig: square, customSvg: { center: 'orig', html:
-    `<g transform="translate(83 17)"><circle r="16" fill="${QUALITY[cls]}" stroke="#fff" stroke-width="2.5"/><text y="6.5" text-anchor="middle" font-family="Libre Franklin,Arial,sans-serif" font-weight="700" font-size="${glyph.length > 1 ? 17 : 20}" fill="#fff">${glyph}</text></g>` } };
+    `<g transform="translate(83 17)"><circle r="16" fill="${BADGE_COLOR[cls]}" stroke="#fff" stroke-width="2.5"/><text y="6.5" text-anchor="middle" font-family="Libre Franklin,Arial,sans-serif" font-weight="700" font-size="${glyph.length > 1 ? 17 : 20}" fill="#fff" stroke="#000" stroke-opacity=".4" stroke-width="2" paint-order="stroke">${glyph}</text></g>` } };
 }
 
 function render() {
@@ -402,7 +410,7 @@ function renderBoard() {
       shapes.push({ orig: move.from, dest: move.to, brush: move.cls });
       shapes.push({ orig: move.bestUci.slice(0, 2), dest: move.bestUci.slice(2, 4), brush: 'better' });
     }
-    if (CLASSES[move.cls].glyph) shapes.push(marker(move.to, move.cls));
+    shapes.push(marker(move.to, move.cls));
   }
   const chess = new Chess(fen);
   ground.set({
@@ -419,7 +427,10 @@ function renderEval() {
   $('eval-white').style.height = `${Math.max(2, Math.min(98, white))}%`;
   $('eval-bar').classList.toggle('flipped', s.flipped);
   $('eval-bar').setAttribute('aria-label', known ? `Evaluation ${formatScore(score)}, from White's side` : 'Evaluation not ready');
-  $('eval-text').textContent = known ? formatScore(score) : '';
+  const text = $('eval-text');
+  text.textContent = known ? formatScore(score).replace(/^[+−-](?!M)/, '').replace(/^[−-]M/, 'M') : '';
+  text.classList.toggle('at-bottom', (white >= 50) !== s.flipped);
+  text.classList.toggle('on-light', white >= 50);
 }
 
 function renderPlayers() {
@@ -490,11 +501,11 @@ function renderExplain() {
 
   if (!x) {
     // Engine results are known already; the wording is still on its way.
-    return show(el('h2', {}, `${move.san} ${bad ? `is ${move.cls === 'inaccuracy' ? 'an' : 'a'} ${move.cls}` : `is ${CLASSES[move.cls].label.toLowerCase()}`}`), meta,
+    return show(el('h2', {}, badge(move.cls), `${move.san} ${bad ? `is ${move.cls === 'inaccuracy' ? 'an' : 'a'} ${move.cls}` : `is ${CLASSES[move.cls].label.toLowerCase()}`}`), meta,
       el('p', { class: 'muted' }, bad && !move.isBest ? `The engine's choice was ${f.best.san}. Writing the explanation…` : 'Writing the explanation…'), actions);
   }
   const failed = x.source === 'template' && ['llm_error', 'validation', 'offline'].includes(x.reason) && server.state !== 'offline';
-  show(el('h2', {}, x.headline), meta, el('p', {}, x.why),
+  show(el('h2', {}, badge(move.cls), x.headline), meta, el('p', {}, x.why),
     x.how_to_improve && el('p', { class: 'habit' }, x.how_to_improve), actions,
     failed && el('p', { class: 'note' }, 'A written explanation could not be produced for this move, so this one is assembled from the engine’s facts. ',
       btn('Try once more', () => { requestExplanation(move, { urgent: true, force: true }); renderExplain(); }, 'text-button')));
@@ -549,7 +560,7 @@ async function onRetryMove(from, to) {
 
 function renderGraph() {
   const box = $('graph');
-  const n = s.game.moves.length, H = 44;
+  const n = s.game.moves.length, H = 72;
   const x = i => (i / n) * 400, y = i => H - (winPercent(s.evals[i].lines[0].score) / 100) * H;
   let known = 0;
   while (known <= n && s.evals[known]) known++;
@@ -558,10 +569,10 @@ function renderGraph() {
     ? `<line x1="${x(i + 1)}" x2="${x(i + 1)}" y1="${y(i + 1)}" y2="${y(i + 1)}" stroke="${QUALITY[m.cls]}" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` : '')).join('');
   // Only numbers and fixed colours go into this markup.
   box.innerHTML = `<svg viewBox="0 0 400 ${H}" preserveAspectRatio="none" role="img" aria-label="Evaluation through the game. The light area is White's share; click to jump to a move.">
-    <rect width="400" height="${H}" fill="#7d8a97"/>
-    ${known ? `<polygon points="0,${H} ${points} ${x(known - 1).toFixed(1)},${H}" fill="#f3f2ee"/>` : ''}
-    <line x1="0" x2="400" y1="${H / 2}" y2="${H / 2}" stroke="#15171a" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>
-    ${dots}<line x1="${x(s.ply)}" x2="${x(s.ply)}" y1="0" y2="${H}" stroke="#15171a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+    <rect width="400" height="${H}" fill="#14171a"/>
+    ${known ? `<polygon points="0,${H} ${points} ${x(known - 1).toFixed(1)},${H}" fill="#f1f1ea"/>` : ''}
+    <line x1="0" x2="400" y1="${H / 2}" y2="${H / 2}" stroke="#7d868c" stroke-opacity=".7" vector-effect="non-scaling-stroke"/>
+    ${dots}<line x1="${x(s.ply)}" x2="${x(s.ply)}" y1="0" y2="${H}" stroke="#81b64c" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
   box.firstChild.addEventListener('click', e => {
     const r = e.currentTarget.getBoundingClientRect();
     goTo(Math.round(((e.clientX - r.left) / r.width) * n));
@@ -576,17 +587,23 @@ function renderMoves() {
     rows.at(-1).append(el('button', {
       type: 'button', class: `move ${m ? tone(m) : 'pending'}${s.ply === i + 1 ? ' on' : ''}`,
       title: m ? CLASSES[m.cls].label : undefined, 'aria-current': s.ply === i + 1 ? 'true' : undefined, onclick: () => goTo(i + 1),
-    }, m ? withGlyph(m) : plain.san));
+    }, m ? badge(m.cls, true) : null, plain.san));
   });
+  const tab = s.tab ?? (s.summary && s.ply === 0 ? 'summary' : 'moves');
+  for (const name of ['summary', 'moves']) {
+    $(name).hidden = tab !== name;
+    $(`tab-${name}`).setAttribute('aria-selected', String(tab === name));
+  }
   const box = $('moves');
-  const top = box.scrollTop;
+  const top = box.parentElement.scrollTop;
   box.replaceChildren(...rows);
-  box.scrollTop = top;
+  box.parentElement.scrollTop = top;
   const on = box.querySelector('.on');
   if (on) {
     // Scroll only the list, never the whole page.
-    const a = on.getBoundingClientRect(), b = box.getBoundingClientRect();
-    if (a.top < b.top || a.bottom > b.bottom) box.scrollTop += a.top - b.top - b.height / 2;
+    const a = on.getBoundingClientRect();
+    const frame = box.parentElement, b = frame.getBoundingClientRect();
+    if (a.top < b.top || a.bottom > b.bottom) frame.scrollTop += a.top - b.top - b.height / 2;
   }
 }
 
@@ -595,17 +612,17 @@ function renderSummary() {
   if (!s.summary) return box.replaceChildren();
   const { accuracy, counts, lessons } = s.summary;
   const cell = n => el('td', { class: n ? '' : 'zero' }, String(n ?? 0));
-  const rows = ['brilliant', 'great', 'best', 'inaccuracy', 'mistake', 'blunder'];
+  const rows = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'blunder'];
   const table = el('table', {},
-    el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', { scope: 'col' }, s.entry.white.name), el('th', { scope: 'col' }, s.entry.black.name))),
+    el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', { scope: 'col' }, s.entry.white.name), el('th', {}, ''), el('th', { scope: 'col' }, s.entry.black.name))),
     el('tbody', {},
-      el('tr', { class: 'accuracy' }, el('th', { scope: 'row' }, 'Accuracy'), ...['w', 'b'].map(c => el('td', {}, accuracy[c] === null ? '–' : accuracy[c].toFixed(1)))),
-      rows.map(c => el('tr', {}, el('th', { scope: 'row', class: CLASSES[c].glyph ? `q-${c}` : '' }, `${CLASSES[c].label} ${CLASSES[c].glyph}`), cell(counts.w[c]), cell(counts.b[c])))));
+      el('tr', { class: 'accuracy' }, el('th', { scope: 'row' }, 'Accuracy'), ...['w', 'b'].flatMap((c, i) => [i ? el('td', {}, '') : null, el('td', {}, accuracy[c] === null ? '–' : accuracy[c].toFixed(1))])),
+      rows.map(c => el('tr', {}, el('th', { scope: 'row' }, CLASSES[c].label), cell(counts.w[c]), el('td', {}, badge(c, true)), cell(counts.b[c])))));
 
   const lessonList = c => (lessons[c].length
     ? el('ol', {}, lessons[c].map(l => el('li', {}, l.text, el('br'), l.plies.map(p => {
       const m = s.moves[p - 1];
-      return btn(`${moveNo(m, p - 1)}${m.color === 'w' ? ' ' : ''}${withGlyph(m)}`, () => { goTo(p); window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' }); }, `text-button ${tone(m)}`);
+      return btn(`${moveNo(m, p - 1)}${m.color === 'w' ? ' ' : ''}${withGlyph(m)}`, () => { goTo(p); }, `text-button ${tone(m)}`);
     }))))
     : el('p', { class: 'muted' }, 'No error repeated itself in this game, so there is no pattern to report.'));
   const name = c => (c === 'w' ? s.entry.white.name : s.entry.black.name);
@@ -616,15 +633,14 @@ function renderSummary() {
   const note = written ? `Explanations are written by ${server.model || 'a language model'} from the engine's verified facts, and checked against them.`
     : server.state === 'offline' ? "Explanations are assembled from the engine's facts. Start the site with npm start to get written ones."
       : ['no_credentials', 'off'].includes(server.state) ? "Explanations are assembled from the engine's facts. Written ones need an Anthropic API key; see the README."
-        : '';
-  box.replaceChildren(el('div', {},
-    el('div', {}, el('h2', {}, 'Summary'), table),
-    el('div', {}, el('h2', {}, s.mine ? 'Lessons from this game' : 'Lessons'), lessonNodes, note && el('p', { class: 'note' }, note))));
+        : "Explanations are assembled from the engine's facts.";
+  box.replaceChildren(table, el('h3', {}, s.mine ? 'What to work on' : 'Lessons from this game'), ...lessonNodes, note && el('p', { class: 'note' }, note));
 }
 
 function goTo(ply) {
   s.ply = Math.max(0, Math.min(s.game.moves.length, ply));
   s.retry = s.line = null;
+  s.tab = s.ply > 0 ? 'moves' : null;
   render();
 }
 
@@ -641,6 +657,7 @@ function act(what) {
   }
   goTo({ first: 0, prev: s.ply - 1, next: s.ply + 1, last: s.game.moves.length }[what]);
 }
+for (const name of ['summary', 'moves']) $(`tab-${name}`).addEventListener('click', () => { if (s) { s.tab = name; renderMoves(); } });
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => act(b.dataset.go)));
 document.addEventListener('keydown', e => {
   if (!s || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;

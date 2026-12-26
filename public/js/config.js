@@ -33,4 +33,8 @@ export const CONFIG = {
   maxLessons: 3,
 
   engine: { multiPv: 3, lineLength: 8 },
+  // Hostnames where the page asks a local server for written explanations.
+  // Anywhere else it never calls a server and uses the built-in wording.
+  remoteExplanationHosts: ['localhost', '127.0.0.1', '[::1]'],
+  sourceUrl: 'https://github.com/NicMineDude/Epsilon-Game-Review',
 };

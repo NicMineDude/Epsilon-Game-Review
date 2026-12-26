@@ -12,7 +12,18 @@ npm start
 
 Then open http://localhost:8000. Needs Node 20.6 or newer.
 
-## Written explanations (optional)
+## The public site
+
+The site at chess.mlbakery.ca is the `public/` folder served as static files by Cloudflare. It runs no
+server code: Stockfish runs in the visitor's browser and explanations use the built-in wording.
+Security headers are in [public/_headers](public/_headers) and the Cloudflare settings in
+[wrangler.jsonc](wrangler.jsonc). To publish:
+
+```bash
+npx wrangler deploy
+```
+
+## Written explanations (local only, optional)
 
 Without any setup, explanations are assembled from the engine's facts by a template. To have Claude write
 them instead, give the server credentials and restart it:

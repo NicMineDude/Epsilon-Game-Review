@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "epsilon-game-review",
+  "compatibility_date": "2026-12-25",
+  // Phase 1: static files only. No Worker script, so nothing here can be billed per request.
+  "assets": { "directory": "./public/", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "chess.mlbakery.ca", "custom_domain": true }]
+}
