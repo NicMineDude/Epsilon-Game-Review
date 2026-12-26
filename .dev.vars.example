@@ -1,0 +1,10 @@
+# Copy to .dev.vars for `npx wrangler dev`. That file is ignored by git; never put real keys in this one.
+APP_ORIGIN=http://localhost:8787
+# Cloudflare's published Turnstile test keys: the check always passes.
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+# A Google OAuth client with http://localhost:8787/api/auth/callback as a redirect address.
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Leave empty to get template explanations locally.
+ANTHROPIC_KEY_SPECIAL=

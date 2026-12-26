@@ -42,12 +42,30 @@ a { color: #a0d468; }
 
 .top { display: flex; align-items: baseline; gap: 1.2rem; padding: .7rem 1.5rem; }
 .brand { background: none; border: 0; padding: 0; font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; }
-.brand span { color: var(--green); font: 700 1.5rem Georgia, serif; margin-right: .3rem; }
+.brand span:first-child { color: var(--green); font: 700 1.5rem Georgia, serif; margin-right: .3rem; }
 .brand:hover { background: none; }
 a.brand { text-decoration: none; color: inherit; }
 #game-title { color: var(--muted); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .depth { margin-left: auto; white-space: nowrap; color: var(--muted); }
 .depth select { margin-left: .4rem; padding: .3rem .5rem; color: var(--ink); }
+.account { position: relative; }
+.account > button { padding: .3rem .7rem; white-space: nowrap; }
+.account-panel { position: absolute; right: 0; top: calc(100% + .5rem); z-index: 20; width: min(21rem, calc(100vw - 1.5rem)); padding: .9rem 1rem; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
+.account-panel p { margin: 0 0 .6rem; }
+.account-panel p:last-child { margin-bottom: 0; }
+.account-panel .text-button { margin-right: .9rem; }
+.account-email { font-weight: 650; overflow-wrap: anywhere; }
+.turnstile-slot { min-height: 65px; margin-bottom: .6rem; }
+@media (max-width: 600px) {
+  .account-panel { position: fixed; left: .75rem; right: .75rem; top: 3.4rem; width: auto; }
+  /* No room for the word "Analysis" beside the account button; the select keeps its accessible name. */
+  .top { gap: .5rem; }
+  .depth { font-size: 0; }
+  .depth select { font-size: .85rem; margin-left: 0; }
+  .account > button { font-size: .85rem; padding: .3rem .55rem; }
+}
+@media (max-width: 480px) { .brand-rest { display: none; } }
+
 
 /* ---------------------------------------------------------------- start */
 #start { max-width: 620px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }

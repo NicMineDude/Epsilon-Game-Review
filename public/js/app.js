@@ -6,6 +6,7 @@ import { listGames, listMonths, monthFile, splitPgn } from './chesscom.js';
 import { CLASSES, bookInfo, classifyMove, formatScore, gameAccuracy, lineToSan, parseGame, sanLineSteps, sideName, terminalScore, winPercent } from './review.js';
 import { collectFacts } from './facts.js';
 import { lessonsFor, templateExplanation } from './template.js';
+import { account, askForWritten, canAskForWritten, initAccount } from './account.js';
 
 const $ = id => document.getElementById(id);
 const pool = new EnginePool();
@@ -165,20 +166,48 @@ $('depth').addEventListener('change', () => {
 const explanations = new Map();
 const queue = [];
 let running = 0;
-const remote = CONFIG.remoteExplanationHosts.includes(location.hostname);
-let server = { state: remote ? 'unknown' : 'static', model: '' };
-if (remote) fetch('api/status').then(r => (r.ok ? r.json() : Promise.reject())).then(j => { server = j; }).catch(() => { server = { state: 'offline', model: '' }; });
+// Three places this page can run: the hosted site (accounts, written explanations for accounts
+// that include them), a local `npm start` server (written explanations for whoever runs it), or
+// plain static files (built-in wording only).
+const localHost = CONFIG.remoteExplanationHosts.includes(location.hostname);
+let server = { state: 'static', model: '' };
+let mode = 'static';
+const serverReady = initAccount().then(async me => {
+  if (me) { mode = 'hosted'; return; }
+  if (!localHost) return;
+  mode = 'local';
+  server = await fetch('api/status').then(r => (r.ok ? r.json() : Promise.reject())).catch(() => ({ state: 'offline', model: '' }));
+});
 
 const explanationKey = m => `${m.before}|${m.uci}|${m.cls}`;
 const localExplanation = (m, reason) => ({ ...templateExplanation(m.facts), source: 'template', reason });
 
 async function fetchExplanation(m, retry) {
-  if (!remote) return localExplanation(m, 'static');
+  await serverReady;
+  const input = { fenBefore: m.before, uci: m.uci, cls: m.cls, inBook: m.facts.inBook, prevCaptureOn: m.prevCaptureOn ?? undefined, before: m.evalBefore, after: m.evalAfter };
+  if (mode === 'hosted') {
+    if (!canAskForWritten()) return localExplanation(m, 'static');
+    try {
+      const value = await askForWritten(input);
+      if (!value) return localExplanation(m, 'static');
+      if (typeof value.headline !== 'string' || typeof value.why !== 'string') throw new Error('unexpected answer');
+      // Out of quota, over budget or switched off: stop asking for the rest of this visit.
+      if (value.source === 'llm') server.state = 'ok';
+      else if (['quota_day', 'quota_month', 'budget', 'off'].includes(value.reason)) {
+        server.state = value.reason;
+        if (account.me?.explanations) account.me.explanations.enabled = false;
+      }
+      return value;
+    } catch {
+      return localExplanation(m, 'llm_error');
+    }
+  }
+  if (mode !== 'local') return localExplanation(m, 'static');
   try {
     const res = await fetch('api/explain', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ fenBefore: m.before, uci: m.uci, cls: m.cls, inBook: m.facts.inBook, opening: m.facts.opening, prevCaptureOn: m.prevCaptureOn, before: m.evalBefore, after: m.evalAfter, retry }),
+      body: JSON.stringify({ ...input, opening: m.facts.opening, retry }),
     });
     if (!res.ok) throw new Error(`status ${res.status}`);
     const value = await res.json();
@@ -630,10 +659,17 @@ function renderSummary() {
 
   const sources = s.moves.map(m => explanations.get(explanationKey(m))?.value).filter(v => v && v.reason !== 'label');
   const written = sources.some(v => v.source === 'llm');
-  const note = written ? `Explanations are written by ${server.model || 'a language model'} from the engine's verified facts, and checked against them.`
-    : server.state === 'offline' ? "Explanations are assembled from the engine's facts. Start the site with npm start to get written ones."
-      : ['no_credentials', 'off'].includes(server.state) ? "Explanations are assembled from the engine's facts. Written ones need an Anthropic API key; see the README."
-        : "Explanations are assembled from the engine's facts.";
+  const facts = "assembled from the engine's facts";
+  const stopped = mode !== 'hosted' ? null : {
+    quota_day: `You have used today's written explanations, so the rest are ${facts}.`,
+    quota_month: `You have used this month's written explanations, so the rest are ${facts}.`,
+    budget: `Written explanations have reached this month's limit for the site, so the rest are ${facts}.`,
+    off: `Written explanations are switched off at the moment, so these are ${facts}.`,
+  }[server.state];
+  const note = stopped ?? (written ? `Explanations are written by ${server.model || 'a language model'} from the engine's verified facts, and checked against them.`
+    : server.state === 'offline' ? `Explanations are ${facts}. Start the site with npm start to get written ones.`
+      : mode === 'local' && ['no_credentials', 'off'].includes(server.state) ? `Explanations are ${facts}. Written ones need an Anthropic API key; see the README.`
+        : `Explanations are ${facts}.`);
   box.replaceChildren(table, el('h3', {}, s.mine ? 'What to work on' : 'Lessons from this game'), ...lessonNodes, note && el('p', { class: 'note' }, note));
 }
 

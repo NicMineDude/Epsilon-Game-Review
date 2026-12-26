@@ -2,7 +2,20 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "epsilon-game-review",
   "compatibility_date": "2026-12-25",
-  // Phase 1: static files only. No Worker script, so nothing here can be billed per request.
-  "assets": { "directory": "./public/", "not_found_handling": "404-page" },
+  "main": "worker/index.mjs",
+  // Static files are served without running the Worker. Only /api/ requests reach it.
+  "assets": { "directory": "./public/", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "epsilon", "database_id": "REPLACE_AFTER_CREATING", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_AFTER_CREATING" }],
+  "vars": {
+    "APP_ORIGIN": "https://chess.mlbakery.ca",
+    // Set to anything but "on" and deploy to switch every Claude call off. The admin script does it without a deploy.
+    "CLAUDE": "on",
+    "MAILGUN_DOMAIN": "mlbakery.ca"
+  },
+  // Secrets, set with `npx wrangler secret put NAME` and never written in this file:
+  // GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, TURNSTILE_SITE_KEY, TURNSTILE_SECRET,
+  // ANTHROPIC_KEY_SPECIAL, ANTHROPIC_KEY_PAID, MAILGUN_API_KEY, ALERT_EMAIL
+  "observability": { "enabled": true },
   "routes": [{ "pattern": "chess.mlbakery.ca", "custom_domain": true }]
 }

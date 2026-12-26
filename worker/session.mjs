@@ -1,0 +1,39 @@
+// Sessions: a random token in a cookie, with only its hash in the database.
+import { LIMITS } from './config.mjs';
+import { HttpError, cookies, randomToken, sameText, setCookie, sha256Hex } from './http.mjs';
+
+// The __Host- prefix makes browsers refuse the cookie unless it is Secure and bound to this exact host.
+export const SESSION_COOKIE = '__Host-session';
+
+export async function createSession(env, userId) {
+  const token = randomToken(), csrf = randomToken();
+  const maxAge = LIMITS.sessionDays * 86400;
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(Date.now()),
+    env.DB.prepare('INSERT INTO sessions (token_hash, user_id, csrf, expires_at) VALUES (?1, ?2, ?3, ?4)').bind(await sha256Hex(token), userId, csrf, Date.now() + maxAge * 1000),
+  ]);
+  return setCookie(SESSION_COOKIE, token, { maxAge, sameSite: 'Strict' });
+}
+
+export const clearSessionCookie = () => setCookie(SESSION_COOKIE, '', { maxAge: 0, sameSite: 'Strict' });
+
+/** The signed-in person for this request, read fresh from the database every time, or null. */
+export async function getSession(env, request) {
+  const token = cookies(request)[SESSION_COOKIE];
+  if (!token || token.length > 100) return null;
+  const tokenHash = await sha256Hex(token);
+  const row = await env.DB.prepare(
+    'SELECT u.id, u.email, u.tier, s.csrf FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?1 AND s.expires_at > ?2',
+  ).bind(tokenHash, Date.now()).first();
+  return row ? { user: { id: row.id, email: row.email, tier: row.tier }, csrf: row.csrf, tokenHash } : null;
+}
+
+/** For requests that change something: a session, plus the token only our own page can read. */
+export async function requireSession(env, request) {
+  const session = await getSession(env, request);
+  if (!session) throw new HttpError(401, 'signed_out');
+  if (!sameText(request.headers.get('x-csrf-token') ?? '', session.csrf)) throw new HttpError(403, 'forbidden');
+  return session;
+}
+
+export const endSession = (env, session) => env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?1').bind(session.tokenHash).run();

@@ -11,15 +11,19 @@
 </head>
 <body>
 <header class="top">
-  <button id="home" class="brand" type="button"><span aria-hidden="true">ε</span> Epsilon Game Review</button>
+  <button id="home" class="brand" type="button"><span aria-hidden="true">ε</span> Epsilon<span class="brand-rest"> Game Review</span></button>
   <span id="game-title"></span>
   <label class="depth">Analysis
-    <select id="depth">
+    <select id="depth" aria-label="Analysis depth">
       <option value="12">Quick</option>
       <option value="15" selected>Standard</option>
       <option value="18">Deep (slow)</option>
     </select>
   </label>
+  <div id="account" class="account" hidden>
+    <button id="account-button" type="button" aria-expanded="false" aria-controls="account-panel">Sign in</button>
+    <div id="account-panel" class="account-panel" hidden></div>
+  </div>
 </header>
 
 <main id="start">

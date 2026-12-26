@@ -1,0 +1,4901 @@
+[
+ {
+  "id": 1,
+  "group": "opening",
+  "game": 1,
+  "ply": 8,
+  "san": "Bxf3",
+  "cls": "good",
+  "input": {
+   "fenBefore": "rn1qkbnr/ppp2ppp/3p4/4P3/4P1b1/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 4",
+   "uci": "g4f3",
+   "cls": "good",
+   "inBook": false,
+   "prevCaptureOn": "e5",
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 104
+      },
+      "pv": [
+       "b8c6",
+       "e5d6",
+       "f8d6",
+       "h2h3",
+       "g4h5",
+       "f1b5",
+       "g8e7",
+       "b1c3",
+       "e8g8",
+       "g2g4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 110
+      },
+      "pv": [
+       "b8d7",
+       "e5d6",
+       "f8d6",
+       "f1e2",
+       "g4f3",
+       "e2f3",
+       "d8e7",
+       "d1e2",
+       "d7e5",
+       "b1c3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 138
+      },
+      "pv": [
+       "a7a6",
+       "e5d6",
+       "f8d6",
+       "h2h3",
+       "g4h5",
+       "e4e5",
+       "d8e7",
+       "g2g4",
+       "h5g6",
+       "f1g2"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 139
+      },
+      "pv": [
+       "d1f3",
+       "d6e5",
+       "f1c4",
+       "d8f6",
+       "f3h3",
+       "b8d7",
+       "b1c3",
+       "e8c8",
+       "c1e3",
+       "f8b4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 86
+      },
+      "pv": [
+       "g2f3",
+       "b8c6",
+       "f1b5",
+       "d6e5",
+       "d1d8",
+       "a8d8",
+       "b5c6",
+       "b7c6",
+       "b1d2",
+       "g8e7"
+      ]
+     },
+     {
+      "score": {
+       "cp": -310
+      },
+      "pv": [
+       "d1d5",
+       "c7c6",
+       "d5b3",
+       "f3e4",
+       "b1c3",
+       "e4f5",
+       "c1e3",
+       "b8d7",
+       "e5d6",
+       "f8d6"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 4...Bxf3 by Black. The bishop goes from g4 to f3. Game phase: opening.\nLabel: good. Black's winning chances went from 40.5% to 37.5% (3.1 points lost).\nEvaluation from Black's point of view: -1.0 before the move, -1.4 after it.\nBlack had 36 legal moves.\n\nWhat Bxf3 does:\n- Bxf3 captures the knight on f3; it is an even exchange on that square once the recapture is counted.\n- After Bxf3, the bishop on f3 can be captured by gxf3, winning 3 points of material.\n\nWhite's best reply to Bxf3: Qxf3. Line: Bxf3 Qxf3 dxe5 Bc4 Qf6 Qh3 Nd7 Nc3 O-O-O\n- Qxf3 takes back, capturing the bishop on f3; White comes out 3 points of material ahead on that square.\n- Over this line, Black ends up 2 points of material behind compared with the position before the line.\n\nThe engine's top moves for Black in the position before Bxf3:\n1. Nc6: -1.0, winning chances 40.5%. Line: Nc6 exd6 Bxd6 h3 Bh5 Bb5 Ne7 Nc3\n   - Over this line, material stays level for Black.\n2. Nd7: -1.1, winning chances 40%. Line: Nd7 exd6 Bxd6 Be2 Bxf3 Bxf3 Qe7 Qe2\n   - Over this line, material stays level for Black.\n3. a6: -1.4, winning chances 37.6%. Line: a6 exd6 Bxd6 h3 Bh5 e5 Qe7 g4\n   - Over this line, material stays level for Black.\nBxf3 is not among these."
+ },
+ {
+  "id": 2,
+  "group": "opening",
+  "game": 6,
+  "ply": 16,
+  "san": "Be7",
+  "cls": "blunder",
+  "input": {
+   "fenBefore": "r2qkb1r/pppb1p1p/3p2pn/8/3P4/N4N2/PPP2PPP/R1BQ1RK1 b kq - 0 8",
+   "uci": "f8e7",
+   "cls": "blunder",
+   "inBook": false,
+   "prevCaptureOn": "d4",
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 77
+      },
+      "pv": [
+       "f8g7",
+       "f1e1",
+       "e8f8",
+       "c1g5",
+       "d8c8",
+       "d1d3",
+       "h6f5",
+       "c2c4",
+       "h7h6",
+       "g5d2"
+      ]
+     },
+     {
+      "score": {
+       "cp": 102
+      },
+      "pv": [
+       "f7f6",
+       "d1e2",
+       "e8f7",
+       "e2c4",
+       "f7g7",
+       "c1h6",
+       "g7h6",
+       "d4d5",
+       "h6g7"
+      ]
+     },
+     {
+      "score": {
+       "cp": 137
+      },
+      "pv": [
+       "h6g8",
+       "f1e1",
+       "f8e7",
+       "c2c4",
+       "e8f8",
+       "d1b3",
+       "a8b8",
+       "d4d5",
+       "f8g7",
+       "a3b5"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 690
+      },
+      "pv": [
+       "c1h6",
+       "d7g4",
+       "f1e1",
+       "d8d7",
+       "h6g5",
+       "e8g8",
+       "e1e7",
+       "d7f5",
+       "e7e3",
+       "g4f3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 119
+      },
+      "pv": [
+       "f1e1",
+       "h6g8",
+       "c2c4",
+       "e8f8",
+       "d4d5",
+       "e7f6",
+       "d1b3",
+       "b7b6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 12
+      },
+      "pv": [
+       "d1d3",
+       "h6f5",
+       "f1e1",
+       "e8g8",
+       "a3b1",
+       "e7f6",
+       "b1c3",
+       "a7a5",
+       "h2h3",
+       "a5a4"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 8...Be7 by Black. The bishop goes from f8 to e7. Game phase: opening.\nLabel: blunder. Black's winning chances went from 43% to 7.3% (35.7 points lost).\nEvaluation from Black's point of view: -0.8 before the move, -6.9 after it.\nBlack had 33 legal moves.\n\nWhat Be7 does:\n- After Be7, the knight on h6 is no longer safe: Bxh6 wins 3 points of material. It was safe before the move.\n\nWhite's best reply to Be7: Bxh6. Line: Be7 Bxh6 Bg4 Re1 Qd7 Bg5 O-O Rxe7 Qf5\n- Bxh6 captures the knight on h6; White comes out 3 points of material ahead on that square.\n- Over this line, Black ends up 6 points of material behind compared with the position before the line.\n\nThe engine's top moves for Black in the position before Be7:\n1. Bg7: -0.8, winning chances 43%. Line: Bg7 Re1+ Kf8 Bg5 Qc8 Qd3 Nf5 c4\n   - Over this line, material stays level for Black.\n2. f6: -1.0, winning chances 40.7%. Line: f6 Qe2+ Kf7 Qc4+ Kg7 Bxh6+ Kxh6 d5\n   - Over this line, material stays level for Black.\n3. Ng8: -1.4, winning chances 37.6%. Line: Ng8 Re1+ Be7 c4 Kf8 Qb3 Rb8 d5\n   - Over this line, material stays level for Black.\nBe7 is not among these."
+ },
+ {
+  "id": 3,
+  "group": "opening",
+  "game": 1,
+  "ply": 14,
+  "san": "Qe7",
+  "cls": "excellent",
+  "input": {
+   "fenBefore": "rn1qkb1r/ppp2ppp/5n2/4p3/2B1P3/1Q6/PPP2PPP/RNB1K2R b KQkq - 3 7",
+   "uci": "d8e7",
+   "cls": "excellent",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 269
+      },
+      "pv": [
+       "f8c5",
+       "c4f7",
+       "e8e7",
+       "c1g5",
+       "b8c6",
+       "g5f6",
+       "g7f6",
+       "f7h5",
+       "h8f8",
+       "e1g1"
+      ]
+     },
+     {
+      "score": {
+       "cp": 320
+      },
+      "pv": [
+       "d8e7",
+       "b3b7",
+       "e7b4",
+       "b7b4",
+       "f8b4",
+       "e1e2",
+       "b4c5",
+       "b1c3",
+       "e8g8",
+       "c3a4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 363
+      },
+      "pv": [
+       "d8d6",
+       "c4f7",
+       "e8e7",
+       "f7c4",
+       "b8c6",
+       "c1e3",
+       "d6b4",
+       "b1d2",
+       "f6e4",
+       "b3b4"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 290
+      },
+      "pv": [
+       "b3b7",
+       "e7b4",
+       "b7b4",
+       "f8b4",
+       "c2c3",
+       "b4c5",
+       "b1d2",
+       "a7a5",
+       "a2a4",
+       "h7h5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 215
+      },
+      "pv": [
+       "b1c3",
+       "c7c6",
+       "c1g5",
+       "e7c7",
+       "a2a4",
+       "b8a6",
+       "c4a6",
+       "b7a6",
+       "g5f6",
+       "g7f6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 158
+      },
+      "pv": [
+       "e1g1",
+       "c7c6",
+       "f1d1",
+       "b7b5",
+       "c4e2",
+       "e7c7",
+       "a2a4",
+       "b5b4",
+       "c2c3",
+       "a7a5"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 7...Qe7 by Black. The queen goes from d8 to e7. Game phase: opening.\nLabel: excellent. Black's winning chances went from 27.1% to 25.6% (1.5 points lost).\nEvaluation from Black's point of view: -2.7 before the move, -2.9 after it.\nBlack had 36 legal moves.\n\nWhat Qe7 does:\n- No capture, check, fork, pin or direct threat.\n\nWhite's best reply to Qe7: Qxb7. Line: Qe7 Qxb7 Qb4+ Qxb4 Bxb4+ c3 Bc5 Nd2 a5\n- Qxb7 captures the pawn on b7; White comes out 1 point of material ahead on that square.\n- Over this line, Black ends up 1 point of material behind compared with the position before the line.\n\nThe engine's top moves for Black in the position before Qe7:\n1. Bc5: -2.7, winning chances 27.1%. Line: Bc5 Bxf7+ Ke7 Bg5 Nc6 Bxf6+ gxf6 Bh5\n   - Over this line, Black ends up 1 point of material behind compared with the position before the line.\n2. Qe7 (the move played): -3.2, winning chances 23.5%. Line: Qe7 Qxb7 Qb4+ Qxb4 Bxb4+ Ke2 Bc5 Nc3\n   - Over this line, Black ends up 1 point of material behind compared with the position before the line.\n3. Qd6: -3.6, winning chances 20.8%. Line: Qd6 Bxf7+ Ke7 Bc4 Nc6 Be3 Qb4+ Nd2\n   - Over this line, Black ends up 1 point of material behind compared with the position before the line."
+ },
+ {
+  "id": 4,
+  "group": "opening",
+  "game": 3,
+  "ply": 15,
+  "san": "g4",
+  "cls": "inaccuracy",
+  "input": {
+   "fenBefore": "rnbq1rk1/ppp2p1p/3pp2p/8/8/3PPN2/PPPNBPP1/R1BQK3 w Q - 2 8",
+   "uci": "g2g4",
+   "cls": "inaccuracy",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 509
+      },
+      "pv": [
+       "e3e4",
+       "f7f5",
+       "d2f1",
+       "f5f4",
+       "d3d4",
+       "d8f6",
+       "d1d3",
+       "b8c6",
+       "c1d2",
+       "e6e5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 507
+      },
+      "pv": [
+       "d2f1",
+       "f7f5",
+       "c1d2",
+       "b8d7",
+       "e3e4",
+       "f5f4",
+       "d2c3",
+       "d7f6",
+       "g2g3",
+       "f6g4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 489
+      },
+      "pv": [
+       "a2a4",
+       "f7f5",
+       "b2b3",
+       "d8f6",
+       "d3d4",
+       "f6g7",
+       "g2g3",
+       "b8d7",
+       "c1b2",
+       "h6h5"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 359
+      },
+      "pv": [
+       "g8h8",
+       "b2b4",
+       "e6e5",
+       "c1b2",
+       "f7f5",
+       "g4f5",
+       "c8f5",
+       "d2f1",
+       "a7a5",
+       "b4b5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 361
+      },
+      "pv": [
+       "e6e5",
+       "d2f1",
+       "c8g4",
+       "e3e4",
+       "g8h8",
+       "c1h6",
+       "f8g8",
+       "f3g5",
+       "g4e6",
+       "d1d2"
+      ]
+     },
+     {
+      "score": {
+       "cp": 370
+      },
+      "pv": [
+       "b8c6",
+       "d2f1",
+       "g8h8",
+       "e3e4",
+       "f8g8",
+       "c1h6",
+       "d8f6",
+       "g4g5",
+       "f6b2",
+       "a1b1"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 8.g4 by White. The pawn goes from g2 to g4. Game phase: opening.\nLabel: inaccuracy. White's winning chances went from 86.7% to 78.9% (7.7 points lost).\nEvaluation from White's point of view: +5.1 before the move, +3.6 after it.\nWhite had 24 legal moves.\n\nWhat g4 does:\n- No capture, check, fork, pin or direct threat.\n\nBlack's best reply to g4: Kh8. Line: g4 Kh8 b4 e5 Bb2 f5 gxf5 Bxf5 Nf1\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before g4:\n1. e4: +5.1, winning chances 86.7%. Line: e4 f5 Nf1 f4 d4 Qf6 Qd3 Nc6\n   - Over this line, material stays level for White.\n2. Nf1: +5.1, winning chances 86.6%. Line: Nf1 f5 Bd2 Nd7 e4 f4 Bc3 Nf6\n   - Over this line, material stays level for White.\n3. a4: +4.9, winning chances 85.8%. Line: a4 f5 b3 Qf6 d4 Qg7 g3 Nd7\n   - Over this line, material stays level for White.\ng4 is not among these."
+ },
+ {
+  "id": 5,
+  "group": "opening",
+  "game": 1,
+  "ply": 15,
+  "san": "Nc3",
+  "cls": "good",
+  "input": {
+   "fenBefore": "rn2kb1r/ppp1qppp/5n2/4p3/2B1P3/1Q6/PPP2PPP/RNB1K2R w KQkq - 4 8",
+   "uci": "b1c3",
+   "cls": "good",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 290
+      },
+      "pv": [
+       "b3b7",
+       "e7b4",
+       "b7b4",
+       "f8b4",
+       "c2c3",
+       "b4c5",
+       "b1d2",
+       "a7a5",
+       "a2a4",
+       "h7h5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 215
+      },
+      "pv": [
+       "b1c3",
+       "c7c6",
+       "c1g5",
+       "e7c7",
+       "a2a4",
+       "b8a6",
+       "c4a6",
+       "b7a6",
+       "g5f6",
+       "g7f6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 158
+      },
+      "pv": [
+       "e1g1",
+       "c7c6",
+       "f1d1",
+       "b7b5",
+       "c4e2",
+       "e7c7",
+       "a2a4",
+       "b5b4",
+       "c2c3",
+       "a7a5"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 243
+      },
+      "pv": [
+       "c7c6",
+       "c1g5",
+       "a7a6",
+       "a2a4",
+       "h7h6",
+       "g5f6",
+       "g7f6",
+       "e1g1",
+       "h8h7",
+       "c3d1"
+      ]
+     },
+     {
+      "score": {
+       "cp": 351
+      },
+      "pv": [
+       "b7b5",
+       "c3b5",
+       "b8c6",
+       "c1d2",
+       "e7d7",
+       "e1c1",
+       "f8d6",
+       "b5d6",
+       "c7d6",
+       "b3d3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 363
+      },
+      "pv": [
+       "e7b4",
+       "c4f7",
+       "e8d8",
+       "c1g5",
+       "c7c6",
+       "e1c1",
+       "d8c7",
+       "b3e6",
+       "b8d7",
+       "e6f5"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 8.Nc3 by White. The knight goes from b1 to c3. Game phase: opening.\nLabel: good. White's winning chances went from 74.4% to 71% (3.4 points lost).\nEvaluation from White's point of view: +2.9 before the move, +2.4 after it.\nWhite had 44 legal moves.\n\nWhat Nc3 does:\n- No capture, check, fork, pin or direct threat.\n\nBlack's best reply to Nc3: c6. Line: Nc3 c6 Bg5 a6 a4 h6 Bxf6 gxf6 O-O\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before Nc3:\n1. Qxb7: +2.9, winning chances 74.4%. Line: Qxb7 Qb4+ Qxb4 Bxb4+ c3 Bc5 Nd2 a5\n   - Qxb7 captures the pawn on b7; White comes out 1 point of material ahead on that square.\n   - Over this line, White ends up 1 point of material ahead compared with the position before the line.\n2. Nc3 (the move played): +2.1, winning chances 68.8%. Line: Nc3 c6 Bg5 Qc7 a4 Na6 Bxa6 bxa6\n   - Over this line, material stays level for White.\n3. O-O: +1.6, winning chances 64.1%. Line: O-O c6 Rd1 b5 Be2 Qc7 a4 b4\n   - Over this line, material stays level for White."
+ },
+ {
+  "id": 6,
+  "group": "opening",
+  "game": 3,
+  "ply": 8,
+  "san": "Nh6",
+  "cls": "excellent",
+  "input": {
+   "fenBefore": "rnbqk1nr/pppp1ppp/4p3/8/8/3P1N2/PPPNPPPR/R1BQKB2 b Qkq - 0 4",
+   "uci": "g8h6",
+   "cls": "excellent",
+   "inBook": false,
+   "prevCaptureOn": "h2",
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 587
+      },
+      "pv": [
+       "b8c6",
+       "e2e4",
+       "e6e5",
+       "c2c3",
+       "g8f6",
+       "d1b3",
+       "d7d6",
+       "f1e2",
+       "f6g4",
+       "h2h1"
+      ]
+     },
+     {
+      "score": {
+       "cp": 588
+      },
+      "pv": [
+       "g8f6",
+       "e2e4",
+       "b8c6",
+       "h2h1",
+       "e6e5",
+       "c2c3",
+       "d7d5",
+       "d1c2",
+       "h7h6",
+       "b2b4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 618
+      },
+      "pv": [
+       "d7d5",
+       "d3d4",
+       "b8c6",
+       "e2e3",
+       "d8d6",
+       "h2h1",
+       "g8f6",
+       "c2c4",
+       "e6e5",
+       "c4d5"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 613
+      },
+      "pv": [
+       "h2h1",
+       "b8c6",
+       "d2c4",
+       "h6g4",
+       "d3d4",
+       "d7d6",
+       "c4e3",
+       "f7f5",
+       "g2g3",
+       "e8g8"
+      ]
+     },
+     {
+      "score": {
+       "cp": 611
+      },
+      "pv": [
+       "h2h4",
+       "b8c6",
+       "b2b4",
+       "d7d6",
+       "b4b5",
+       "c6e7",
+       "d2b3",
+       "e7g6",
+       "h4a4",
+       "h6f5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 593
+      },
+      "pv": [
+       "b2b4",
+       "h6g4",
+       "h2h1",
+       "d7d6",
+       "c1b2",
+       "e6e5",
+       "c2c4",
+       "a7a5",
+       "b4b5",
+       "a5a4"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 4...Nh6 by Black. The knight goes from g8 to h6. Game phase: opening.\nLabel: excellent. Black's winning chances went from 10.3% to 9.5% (0.9 points lost).\nEvaluation from Black's point of view: -5.9 before the move, -6.1 after it.\nBlack had 26 legal moves.\n\nWhat Nh6 does:\n- No capture, check, fork, pin or direct threat.\n\nWhite's best reply to Nh6: Rh1. Line: Nh6 Rh1 Nc6 Nc4 Ng4 d4 d6 Ne3 f5\n- Over this line, material stays level for Black.\n\nThe engine's top moves for Black in the position before Nh6:\n1. Nc6: -5.9, winning chances 10.3%. Line: Nc6 e4 e5 c3 Nf6 Qb3 d6 Be2\n   - Over this line, material stays level for Black.\n2. Nf6: -5.9, winning chances 10.3%. Line: Nf6 e4 Nc6 Rh1 e5 c3 d5 Qc2\n   - Over this line, material stays level for Black.\n3. d5: -6.2, winning chances 9.3%. Line: d5 d4 Nc6 e3 Qd6 Rh1 Nf6 c4\n   - Over this line, material stays level for Black.\nNh6 is not among these."
+ },
+ {
+  "id": 7,
+  "group": "endgame",
+  "game": 3,
+  "ply": 70,
+  "san": "Kf6",
+  "cls": "best",
+  "input": {
+   "fenBefore": "8/5k2/7p/1PN2p1P/P7/5P2/1P6/4K3 b - - 0 35",
+   "uci": "f7f6",
+   "cls": "best",
+   "inBook": false,
+   "prevCaptureOn": "c5",
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 1707
+      },
+      "pv": [
+       "f7f6",
+       "b5b6",
+       "f6g5",
+       "a4a5",
+       "g5h5",
+       "b6b7",
+       "h5h4",
+       "b7b8q",
+       "h4h3",
+       "a5a6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 2001
+      },
+      "pv": [
+       "f7e7",
+       "b5b6",
+       "e7d6",
+       "b2b4",
+       "d6e5",
+       "b6b7",
+       "e5d4",
+       "b7b8q",
+       "d4c3",
+       "a4a5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 2400
+      },
+      "pv": [
+       "f7e8",
+       "a4a5",
+       "e8e7",
+       "b5b6",
+       "e7d6",
+       "b2b4",
+       "d6d5",
+       "a5a6",
+       "d5e5",
+       "a6a7"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 1959
+      },
+      "pv": [
+       "a4a5",
+       "f6e5",
+       "b5b6",
+       "e5d5",
+       "b6b7",
+       "d5c5",
+       "b7b8q",
+       "c5c6",
+       "a5a6",
+       "f5f4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1731
+      },
+      "pv": [
+       "b5b6",
+       "f6g5",
+       "b6b7",
+       "g5f4",
+       "a4a5",
+       "f4e5",
+       "b7b8q",
+       "e5d5",
+       "b2b4",
+       "d5c4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1289
+      },
+      "pv": [
+       "b2b4",
+       "f6e5",
+       "b5b6",
+       "e5d4",
+       "b6b7",
+       "d4c3",
+       "b7b8q",
+       "c3c2",
+       "b8h2",
+       "c2c3"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 35...Kf6 by Black. The king goes from f7 to f6. Game phase: endgame.\nLabel: best. Black's winning chances went from 0.2% to 0.2%.\nEvaluation from Black's point of view: -17.1 before the move, -19.6 after it.\nBlack had 7 legal moves.\n\nWhat Kf6 does:\n- No capture, check, fork, pin or direct threat.\n\nWhite's best reply to Kf6: a5. Line: Kf6 a5 Ke5 b6 Kd5 b7 Kxc5 b8=Q Kc6\n- Over this line, Black ends up 5 points of material behind compared with the position before the line.\n\nThe engine's top moves for Black in the position before Kf6:\n1. Kf6 (the move played): -17.1, winning chances 0.2%. Line: Kf6 b6 Kg5 a5 Kxh5 b7 Kh4 b8=Q\n   - Over this line, Black ends up 7 points of material behind compared with the position before the line.\n2. Ke7: -20.0, winning chances 0.1%. Line: Ke7 b6 Kd6 b4 Ke5 b7 Kd4 b8=Q\n   - Over this line, Black ends up 8 points of material behind compared with the position before the line.\n3. Ke8: -24.0, winning chances 0%. Line: Ke8 a5 Ke7 b6 Kd6 b4 Kd5 a6\n   - Over this line, material stays level for Black."
+ },
+ {
+  "id": 8,
+  "group": "endgame",
+  "game": 10,
+  "ply": 28,
+  "san": "Ke1",
+  "cls": "good",
+  "input": {
+   "fenBefore": "8/8/1p6/p1p5/P6k/2P5/1P6/3K4 w - - 14 52",
+   "uci": "d1e1",
+   "cls": "good",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 845
+      },
+      "pv": [
+       "d1c2",
+       "h4g5",
+       "c2d3",
+       "g5h5",
+       "d3c4",
+       "h5g4",
+       "c4b5",
+       "g4f3",
+       "b5c6",
+       "f3g4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 793
+      },
+      "pv": [
+       "d1d2",
+       "h4g5",
+       "d2d3",
+       "g5h5",
+       "d3c4",
+       "h5g4",
+       "c4b5",
+       "g4f3",
+       "b5b6",
+       "c5c4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 793
+      },
+      "pv": [
+       "d1e2",
+       "h4g5",
+       "e2d3",
+       "g5g6",
+       "d3c4",
+       "g6f7",
+       "c4b5",
+       "f7e7",
+       "b5b6",
+       "e7d6"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 655
+      },
+      "pv": [
+       "h4g5",
+       "e1e2",
+       "g5f6",
+       "e2d3",
+       "f6e7",
+       "d3c4",
+       "e7d6",
+       "c4b5",
+       "d6c7",
+       "b5a6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 688
+      },
+      "pv": [
+       "h4g3",
+       "e1e2",
+       "g3f4",
+       "e2d3",
+       "f4e5",
+       "d3c4",
+       "e5d6",
+       "c4b5",
+       "d6c7",
+       "b5a6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 716
+      },
+      "pv": [
+       "h4g4",
+       "e1d2",
+       "g4f5",
+       "d2d3",
+       "f5e5",
+       "d3c4",
+       "e5d6",
+       "c4b5",
+       "d6c7",
+       "b5a6"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 52.Ke1 by White. The king goes from d1 to e1. Game phase: endgame.\nLabel: good. White's winning chances went from 95.7% to 91.8% (4 points lost).\nEvaluation from White's point of view: +8.4 before the move, +6.5 after it.\nWhite had 8 legal moves.\n\nWhat Ke1 does:\n- No capture, check, fork, pin or direct threat.\n\nBlack's best reply to Ke1: Kg5. Line: Ke1 Kg5 Ke2 Kf6 Kd3 Ke7 Kc4 Kd6 Kb5\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before Ke1:\n1. Kc2: +8.4, winning chances 95.7%. Line: Kc2 Kg5 Kd3 Kh5 Kc4 Kg4 Kb5 Kf3\n   - Over this line, material stays level for White.\n2. Kd2: +7.9, winning chances 94.9%. Line: Kd2 Kg5 Kd3 Kh5 Kc4 Kg4 Kb5 Kf3\n   - Over this line, material stays level for White.\n3. Ke2: +7.9, winning chances 94.9%. Line: Ke2 Kg5 Kd3 Kg6 Kc4 Kf7 Kb5 Ke7\n   - Over this line, material stays level for White.\nKe1 is not among these."
+ },
+ {
+  "id": 9,
+  "group": "endgame",
+  "game": 9,
+  "ply": 10,
+  "san": "Kf8",
+  "cls": "excellent",
+  "input": {
+   "fenBefore": "8/5pk1/7p/8/8/5P2/3K2PP/8 b - - 1 39",
+   "uci": "g7f8",
+   "cls": "excellent",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 589
+      },
+      "pv": [
+       "g7g6",
+       "d2e3",
+       "g6f5",
+       "g2g3",
+       "f5e5",
+       "g3g4",
+       "f7f5",
+       "h2h3",
+       "e5f6",
+       "e3f4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 595
+      },
+      "pv": [
+       "g7f6",
+       "d2e3",
+       "f6f5",
+       "g2g3",
+       "f5e5",
+       "g3g4",
+       "f7f5",
+       "h2h3",
+       "f5g4",
+       "h3g4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 625
+      },
+      "pv": [
+       "g7f8",
+       "d2d3",
+       "h6h5",
+       "d3e4",
+       "f8e8",
+       "h2h4",
+       "e8d7",
+       "e4f4",
+       "d7c6",
+       "g2g4"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 647
+      },
+      "pv": [
+       "d2e3",
+       "f8e7",
+       "e3f4",
+       "e7f6",
+       "g2g3",
+       "f6e6",
+       "g3g4",
+       "e6f6",
+       "h2h4",
+       "f6g6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 541
+      },
+      "pv": [
+       "d2d3",
+       "f8e7",
+       "d3e3",
+       "e7e6",
+       "e3e4",
+       "f7f5",
+       "e4f4",
+       "e6f6",
+       "h2h3",
+       "f6e6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 507
+      },
+      "pv": [
+       "d2e2",
+       "f8e7",
+       "e2e3",
+       "e7d6",
+       "e3f4",
+       "d6d5",
+       "f4f5",
+       "d5d4",
+       "h2h4",
+       "d4e3"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 39...Kf8 by Black. The king goes from g7 to f8. Game phase: endgame.\nLabel: excellent. Black's winning chances went from 10.3% to 8.5% (1.8 points lost).\nEvaluation from Black's point of view: -5.9 before the move, -6.5 after it.\nBlack had 9 legal moves.\n\nWhat Kf8 does:\n- No capture, check, fork, pin or direct threat.\n\nWhite's best reply to Kf8: Ke3. Line: Kf8 Ke3 Ke7 Kf4 Kf6 g3 Ke6 g4 Kf6\n- Over this line, material stays level for Black.\n\nThe engine's top moves for Black in the position before Kf8:\n1. Kg6: -5.9, winning chances 10.3%. Line: Kg6 Ke3 Kf5 g3 Ke5 g4 f5 h3\n   - Over this line, material stays level for Black.\n2. Kf6: -6.0, winning chances 10.1%. Line: Kf6 Ke3 Kf5 g3 Ke5 g4 f5 h3\n   - Over this line, material stays level for Black.\n3. Kf8 (the move played): -6.3, winning chances 9.1%. Line: Kf8 Kd3 h5 Ke4 Ke8 h4 Kd7 Kf4\n   - Over this line, material stays level for Black."
+ },
+ {
+  "id": 10,
+  "group": "endgame",
+  "game": 10,
+  "ply": 23,
+  "san": "Kh4",
+  "cls": "excellent",
+  "input": {
+   "fenBefore": "8/8/1p6/p1p5/P5k1/2P5/1P1K4/8 b - - 9 49",
+   "uci": "g4h4",
+   "cls": "excellent",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 809
+      },
+      "pv": [
+       "g4f5",
+       "d2d3",
+       "f5e5",
+       "d3c4",
+       "e5d6",
+       "c4b5",
+       "d6c7",
+       "b5a6",
+       "c5c4",
+       "a6b5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 820
+      },
+      "pv": [
+       "c5c4",
+       "d2e3",
+       "g4f5",
+       "e3d4",
+       "f5e6",
+       "d4c4",
+       "e6e5",
+       "c4b5",
+       "e5e4",
+       "b5b6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 820
+      },
+      "pv": [
+       "g4f3",
+       "d2d3",
+       "f3g4",
+       "d3c4",
+       "g4f4",
+       "c4b5",
+       "f4e4",
+       "b5b6",
+       "e4f3",
+       "b6b5"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 800
+      },
+      "pv": [
+       "d2d3",
+       "h4g4",
+       "d3c4",
+       "g4f5",
+       "c4d5",
+       "f5f6",
+       "d5c6",
+       "f6e7",
+       "c6b6",
+       "e7d6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 800
+      },
+      "pv": [
+       "d2c2",
+       "c5c4",
+       "c2d2",
+       "h4g5",
+       "d2e3",
+       "g5f5",
+       "e3d4",
+       "f5f4",
+       "d4c4",
+       "f4g3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 714
+      },
+      "pv": [
+       "d2e2",
+       "c5c4",
+       "e2e3",
+       "h4g5",
+       "e3d4",
+       "g5f6",
+       "d4c4",
+       "f6f7",
+       "c4b5",
+       "f7e7"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 49...Kh4 by Black. The king goes from g4 to h4. Game phase: endgame.\nLabel: excellent. Black's winning chances went from 4.8% to 5%.\nEvaluation from Black's point of view: -8.1 before the move, -8.0 after it.\nBlack had 10 legal moves.\n\nWhat Kh4 does:\n- No capture, check, fork, pin or direct threat.\n\nWhite's best reply to Kh4: Kd3. Line: Kh4 Kd3 Kg4 Kc4 Kf5 Kd5 Kf6 Kc6 Ke7\n- Over this line, material stays level for Black.\n\nThe engine's top moves for Black in the position before Kh4:\n1. Kf5: -8.1, winning chances 4.8%. Line: Kf5 Kd3 Ke5 Kc4 Kd6 Kb5 Kc7 Ka6\n   - Over this line, material stays level for Black.\n2. c4: -8.2, winning chances 4.7%. Line: c4 Ke3 Kf5 Kd4 Ke6 Kxc4 Ke5 Kb5\n   - Over this line, Black ends up 1 point of material behind compared with the position before the line.\n3. Kf3: -8.2, winning chances 4.7%. Line: Kf3 Kd3 Kg4 Kc4 Kf4 Kb5 Ke4 Kxb6\n   - Over this line, Black ends up 1 point of material behind compared with the position before the line.\nKh4 is not among these."
+ },
+ {
+  "id": 11,
+  "group": "endgame",
+  "game": 11,
+  "ply": 3,
+  "san": "Rb7",
+  "cls": "excellent",
+  "input": {
+   "fenBefore": "5k2/R7/8/8/8/8/5K2/8 w - - 1 46",
+   "uci": "a7b7",
+   "cls": "excellent",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "mate": 10
+      },
+      "pv": [
+       "f2e3",
+       "f8e8",
+       "e3e4",
+       "e8d8",
+       "e4d5",
+       "d8c8",
+       "a7e7",
+       "c8d8",
+       "d5d6",
+       "d8c8"
+      ]
+     },
+     {
+      "score": {
+       "mate": 10
+      },
+      "pv": [
+       "f2f3",
+       "f8e8",
+       "f3e4",
+       "e8d8",
+       "e4d5",
+       "d8c8",
+       "a7e7",
+       "c8d8",
+       "d5d6",
+       "d8c8"
+      ]
+     },
+     {
+      "score": {
+       "mate": 12
+      },
+      "pv": [
+       "f2e2",
+       "f8e8",
+       "e2f3",
+       "e8d8",
+       "f3e4",
+       "d8c8",
+       "e4d5",
+       "c8d8",
+       "d5e6",
+       "d8c8"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "mate": 11
+      },
+      "pv": [
+       "f8e8",
+       "f2f3",
+       "e8d8",
+       "f3f4",
+       "d8c8",
+       "b7a7",
+       "c8b8",
+       "a7h7",
+       "b8c8",
+       "f4f5"
+      ]
+     },
+     {
+      "score": {
+       "mate": 10
+      },
+      "pv": [
+       "f8g8",
+       "f2e3",
+       "g8f8",
+       "e3e4",
+       "f8e8",
+       "b7a7",
+       "e8f8",
+       "e4e5",
+       "f8e8",
+       "e5d6"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 46.Rb7 by White. The rook goes from a7 to b7. Game phase: endgame.\nLabel: excellent. White's winning chances went from 100% to 100%.\nEvaluation from White's point of view: forced mate in 10 before the move, forced mate in 11 after it.\nWhite had 22 legal moves.\n\nWhat Rb7 does:\n- No capture, check, fork, pin or direct threat.\n- After Rb7, White has a forced checkmate in 11.\n\nBlack's best reply to Rb7: Ke8. Line: Rb7 Ke8 Kf3 Kd8 Kf4 Kc8 Ra7 Kb8 Rh7\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before Rb7:\n1. Ke3: forced mate in 10, winning chances 100%. Line: Ke3 Ke8 Ke4 Kd8 Kd5 Kc8 Re7 Kd8\n   - Over this line, material stays level for White.\n2. Kf3: forced mate in 10, winning chances 100%. Line: Kf3 Ke8 Ke4 Kd8 Kd5 Kc8 Re7 Kd8\n   - Over this line, material stays level for White.\n3. Ke2: forced mate in 12, winning chances 100%. Line: Ke2 Ke8 Kf3 Kd8 Ke4 Kc8 Kd5 Kd8\n   - Over this line, material stays level for White.\nRb7 is not among these."
+ },
+ {
+  "id": 12,
+  "group": "endgame",
+  "game": 10,
+  "ply": 30,
+  "san": "Kf2",
+  "cls": "blunder",
+  "input": {
+   "fenBefore": "8/8/1p6/p1p5/P5k1/2P5/1P6/4K3 w - - 16 53",
+   "uci": "e1f2",
+   "cls": "blunder",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 680
+      },
+      "pv": [
+       "e1e2",
+       "g4f5",
+       "e2d3",
+       "f5e6",
+       "d3c4",
+       "e6d6",
+       "c4b5",
+       "d6c7",
+       "b5a6",
+       "c5c4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 606
+      },
+      "pv": [
+       "e1d2",
+       "g4f5",
+       "d2d3",
+       "f5e6",
+       "d3c4",
+       "e6d6",
+       "c4b5",
+       "d6c7",
+       "b5a6",
+       "c5c4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 12
+      },
+      "pv": [
+       "b2b3",
+       "g4f5",
+       "e1e2",
+       "f5e4",
+       "e2d2",
+       "e4d5",
+       "d2d3",
+       "c5c4",
+       "b3c4",
+       "d5c5"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 0
+      },
+      "pv": [
+       "g4h5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 0
+      },
+      "pv": [
+       "g4f4",
+       "f2e2",
+       "c5c4",
+       "e2f2",
+       "f4e4",
+       "f2e2"
+      ]
+     },
+     {
+      "score": {
+       "cp": 0
+      },
+      "pv": [
+       "g4f5",
+       "f2e2",
+       "f5e4",
+       "e2d2",
+       "c5c4",
+       "d2e2",
+       "e4f4",
+       "e2f2",
+       "f4e4",
+       "f2e2"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 53.Kf2 by White. The king goes from e1 to f2. Game phase: endgame.\nLabel: blunder. White's winning chances went from 92.4% to 50% (42.4 points lost).\nEvaluation from White's point of view: +6.8 before the move, 0.0 (level) after it.\nWhite had 8 legal moves.\n\nWhat Kf2 does:\n- No capture, check, fork, pin or direct threat.\n\nBlack's best reply to Kf2: Kh5. Line: Kf2 Kh5\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before Kf2:\n1. Ke2: +6.8, winning chances 92.4%. Line: Ke2 Kf5 Kd3 Ke6 Kc4 Kd6 Kb5 Kc7\n   - Over this line, material stays level for White.\n2. Kd2: +6.1, winning chances 90.3%. Line: Kd2 Kf5 Kd3 Ke6 Kc4 Kd6 Kb5 Kc7\n   - Over this line, material stays level for White.\n3. b3: +0.1, winning chances 51.1%. Line: b3 Kf5 Ke2 Ke4 Kd2 Kd5 Kd3 c4+\n   - Over this line, White ends up 1 point of material ahead compared with the position before the line.\nKf2 is not among these."
+ },
+ {
+  "id": 13,
+  "group": "endgame",
+  "game": 9,
+  "ply": 27,
+  "san": "h3",
+  "cls": "inaccuracy",
+  "input": {
+   "fenBefore": "1k6/8/7p/8/6P1/8/6KP/8 w - - 11 48",
+   "uci": "h2h3",
+   "cls": "inaccuracy",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 1354
+      },
+      "pv": [
+       "g2g3",
+       "b8b7",
+       "g3h4",
+       "b7c6",
+       "h4h5",
+       "c6d5",
+       "h5h6",
+       "d5d4",
+       "h2h4",
+       "d4e5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1196
+      },
+      "pv": [
+       "g2h3",
+       "b8c7",
+       "h3h4",
+       "c7d8",
+       "h4h5",
+       "d8e8",
+       "h5h6",
+       "e8d7",
+       "g4g5",
+       "d7e7"
+      ]
+     },
+     {
+      "score": {
+       "cp": 621
+      },
+      "pv": [
+       "g2f3",
+       "b8c7",
+       "f3f4",
+       "c7d7",
+       "f4f5",
+       "h6h5",
+       "h2h3",
+       "h5g4",
+       "h3g4",
+       "d7e7"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 737
+      },
+      "pv": [
+       "b8c7",
+       "g2g3",
+       "c7d6",
+       "g3h4",
+       "d6e5",
+       "h4h5",
+       "e5f4",
+       "h5h6",
+       "f4g3",
+       "g4g5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1556
+      },
+      "pv": [
+       "b8c8",
+       "g2g3",
+       "c8d7",
+       "g3h4",
+       "d7e7",
+       "h4h5",
+       "e7f7",
+       "h5h6",
+       "f7g8",
+       "h3h4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1556
+      },
+      "pv": [
+       "b8b7",
+       "g2g3",
+       "b7c6",
+       "g3h4",
+       "c6d6",
+       "h4h5",
+       "d6e5",
+       "h5h6",
+       "e5f6",
+       "h3h4"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 48.h3 by White. The pawn goes from h2 to h3. Game phase: endgame.\nLabel: inaccuracy. White's winning chances went from 99.3% to 93.8% (5.5 points lost).\nEvaluation from White's point of view: +13.5 before the move, +7.4 after it.\nWhite had 10 legal moves.\n\nWhat h3 does:\n- No capture, check, fork, pin or direct threat.\n\nBlack's best reply to h3: Kc7. Line: h3 Kc7 Kg3 Kd6 Kh4 Ke5 Kh5 Kf4 Kxh6\n- Over this line, White ends up 1 point of material ahead compared with the position before the line.\n\nThe engine's top moves for White in the position before h3:\n1. Kg3: +13.5, winning chances 99.3%. Line: Kg3 Kb7 Kh4 Kc6 Kh5 Kd5 Kxh6 Kd4\n   - Over this line, White ends up 1 point of material ahead compared with the position before the line.\n2. Kh3: +12.0, winning chances 98.8%. Line: Kh3 Kc7 Kh4 Kd8 Kh5 Ke8 Kxh6 Kd7\n   - Over this line, White ends up 1 point of material ahead compared with the position before the line.\n3. Kf3: +6.2, winning chances 90.8%. Line: Kf3 Kc7 Kf4 Kd7 Kf5 h5 h3 hxg4\n   - Over this line, material stays level for White.\nh3 is not among these."
+ },
+ {
+  "id": 14,
+  "group": "blunder",
+  "game": 2,
+  "ply": 9,
+  "san": "Nxf7",
+  "cls": "blunder",
+  "input": {
+   "fenBefore": "r1b1kbnr/pppp1ppp/8/4N1q1/2BnP3/8/PPPP1PPP/RNBQK2R w KQkq - 1 5",
+   "uci": "e5f7",
+   "cls": "blunder",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": -56
+      },
+      "pv": [
+       "c4f7",
+       "e8d8",
+       "e1g1",
+       "g5e5",
+       "c2c3",
+       "d4e6",
+       "d2d3",
+       "e5f6",
+       "f7h5",
+       "g7g5"
+      ]
+     },
+     {
+      "score": {
+       "cp": -126
+      },
+      "pv": [
+       "e1g1",
+       "g5e5",
+       "c2c3",
+       "d4e6",
+       "f1e1",
+       "c7c5",
+       "f2f4",
+       "e5f4",
+       "d2d4",
+       "f4c7"
+      ]
+     },
+     {
+      "score": {
+       "cp": -194
+      },
+      "pv": [
+       "d2d3",
+       "g5e5",
+       "c2c3",
+       "d4e6",
+       "f2f4",
+       "e6f4",
+       "e1g1",
+       "g7g5",
+       "c4f7",
+       "e8f7"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": -580
+      },
+      "pv": [
+       "g5g2",
+       "d2d3",
+       "d7d5",
+       "c4d5",
+       "g2h1",
+       "e1d2",
+       "h1g2",
+       "d2c3",
+       "g8f6",
+       "f7h8"
+      ]
+     },
+     {
+      "score": {
+       "cp": 339
+      },
+      "pv": [
+       "g5h4",
+       "d2d3",
+       "d7d5",
+       "c4d5",
+       "c7c6",
+       "c1g5",
+       "h4g4",
+       "d5c4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 483
+      },
+      "pv": [
+       "g5c5",
+       "d2d3",
+       "d7d5",
+       "c2c3",
+       "d5c4",
+       "f7h8",
+       "d4e6",
+       "d3d4",
+       "c5e7"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 5.Nxf7 by White. The knight goes from e5 to f7. Game phase: opening.\nLabel: blunder. White's winning chances went from 44.9% to 10.6% (34.3 points lost).\nEvaluation from White's point of view: -0.6 before the move, -5.8 after it.\nWhite had 38 legal moves.\n\nWhat Nxf7 does:\n- Nxf7 captures the pawn on f7; White comes out 1 point of material ahead on that square.\n- After Nxf7, the knight on f7 attacks the rook on h8 and the queen on g5 at the same time, and it cannot be captured for free.\n\nBlack's best reply to Nxf7: Qxg2. Line: Nxf7 Qxg2 d3 d5 Bxd5 Qxh1+ Kd2 Qg2 Kc3\n- Qxg2 captures the pawn on g2; Black comes out 1 point of material ahead on that square.\n- Over this line, White ends up 5 points of material behind compared with the position before the line.\n\nThe engine's top moves for White in the position before Nxf7:\n1. Bxf7+: -0.6, winning chances 44.9%. Line: Bxf7+ Kd8 O-O Qxe5 c3 Ne6 d3 Qf6\n   - Bxf7+ captures the pawn on f7; White comes out 1 point of material ahead on that square.\n   - Bxf7+ gives check.\n   - Over this line, White ends up 2 points of material behind compared with the position before the line.\n2. O-O: -1.3, winning chances 38.6%. Line: O-O Qxe5 c3 Ne6 Re1 c5 f4 Qxf4\n   - Over this line, White ends up 4 points of material behind compared with the position before the line.\n3. d3: -1.9, winning chances 32.9%. Line: d3 Qxe5 c3 Ne6 f4 Nxf4 O-O g5\n   - Over this line, White ends up 4 points of material behind compared with the position before the line.\nNxf7 is not among these."
+ },
+ {
+  "id": 15,
+  "group": "blunder",
+  "game": 11,
+  "ply": 5,
+  "san": "Re7+",
+  "cls": "blunder",
+  "input": {
+   "fenBefore": "4k3/1R6/8/8/8/8/5K2/8 w - - 3 47",
+   "uci": "b7e7",
+   "cls": "blunder",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "mate": 11
+      },
+      "pv": [
+       "f2f3",
+       "e8d8",
+       "b7a7",
+       "d8c8",
+       "f3e4",
+       "c8b8",
+       "a7h7",
+       "b8c8",
+       "e4e5",
+       "c8d8"
+      ]
+     },
+     {
+      "score": {
+       "mate": 11
+      },
+      "pv": [
+       "f2e3",
+       "e8d8",
+       "e3e4",
+       "d8c8",
+       "b7g7",
+       "c8d8",
+       "e4e5",
+       "d8e8",
+       "g7h7",
+       "e8d8"
+      ]
+     },
+     {
+      "score": {
+       "mate": 11
+      },
+      "pv": [
+       "f2e2",
+       "e8d8",
+       "e2f3",
+       "d8c8",
+       "b7h7",
+       "c8d8",
+       "f3f4",
+       "d8e8",
+       "f4e5",
+       "e8d8"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": -15
+      },
+      "pv": [
+       "e8e7",
+       "f2e3",
+       "e7d8",
+       "e3f3",
+       "d8c7",
+       "f3g4",
+       "c7b7"
+      ]
+     },
+     {
+      "score": {
+       "mate": 14
+      },
+      "pv": [
+       "e8d8",
+       "e7a7",
+       "d8c8",
+       "f2f3",
+       "c8b8",
+       "a7h7",
+       "b8c8",
+       "f3g4",
+       "c8d8",
+       "g4f5"
+      ]
+     },
+     {
+      "score": {
+       "mate": 12
+      },
+      "pv": [
+       "e8f8",
+       "e7a7",
+       "f8e8",
+       "f2g3",
+       "e8d8",
+       "g3f4",
+       "d8c8",
+       "f4e5",
+       "c8b8",
+       "a7h7"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 47.Re7+ by White. The rook goes from b7 to e7. Game phase: endgame.\nLabel: blunder. White's winning chances went from 100% to 48.6% (51.4 points lost).\nEvaluation from White's point of view: forced mate in 11 before the move, -0.1 after it.\nWhite had 22 legal moves.\n\nWhat Re7+ does:\n- Re7+ gives check.\n- After Re7+, the rook on e7 can be captured by Kxe7, winning 5 points of material.\n- Before the move White had a forced checkmate in 11, starting with Kf3. After Re7+ it is gone.\n\nBlack's best reply to Re7+: Kxe7. Line: Re7+ Kxe7 Ke3 Kd8 Kf3 Kc7 Kg4 Kb7\n- Kxe7 captures the rook on e7; Black comes out 5 points of material ahead on that square.\n- Over this line, White ends up 5 points of material behind compared with the position before the line.\n\nThe engine's top moves for White in the position before Re7+:\n1. Kf3: forced mate in 11, winning chances 100%. Line: Kf3 Kd8 Ra7 Kc8 Ke4 Kb8 Rh7 Kc8\n   - Over this line, material stays level for White.\n2. Ke3: forced mate in 11, winning chances 100%. Line: Ke3 Kd8 Ke4 Kc8 Rg7 Kd8 Ke5 Ke8\n   - Over this line, material stays level for White.\n3. Ke2: forced mate in 11, winning chances 100%. Line: Ke2 Kd8 Kf3 Kc8 Rh7 Kd8 Kf4 Ke8\n   - Over this line, material stays level for White.\nRe7+ is not among these."
+ },
+ {
+  "id": 16,
+  "group": "blunder",
+  "game": 8,
+  "ply": 7,
+  "san": "Ke3",
+  "cls": "blunder",
+  "input": {
+   "fenBefore": "8/6k1/8/3P4/5K2/8/8/8 w - - 5 53",
+   "uci": "f4e3",
+   "cls": "blunder",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 1140
+      },
+      "pv": [
+       "f4f5",
+       "g7h6",
+       "d5d6",
+       "h6h5",
+       "d6d7",
+       "h5h4",
+       "f5f4",
+       "h4h5",
+       "d7d8q",
+       "h5g6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 797
+      },
+      "pv": [
+       "f4e5",
+       "g7g6",
+       "d5d6",
+       "g6g5",
+       "d6d7",
+       "g5h4",
+       "e5f4",
+       "h4h5",
+       "d7d8q",
+       "h5g6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 10
+      },
+      "pv": [
+       "f4g3",
+       "g7f6",
+       "g3f4",
+       "f6e7",
+       "f4f5",
+       "e7d7",
+       "f5e5",
+       "d7e7",
+       "e5f4",
+       "e7d7"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 8
+      },
+      "pv": [
+       "g7f8",
+       "e3d4",
+       "f8e8",
+       "d4c5",
+       "e8d7",
+       "c5b5",
+       "d7c7",
+       "b5c4",
+       "c7d6",
+       "c4d4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 16
+      },
+      "pv": [
+       "g7f7",
+       "e3d4",
+       "f7e7",
+       "d4c5",
+       "e7d7",
+       "d5d6",
+       "d7d8",
+       "c5d5",
+       "d8d7",
+       "d5e5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 16
+      },
+      "pv": [
+       "g7f6",
+       "e3d4",
+       "f6e7",
+       "d4c5",
+       "e7d7",
+       "c5b5",
+       "d7c7",
+       "b5b4",
+       "c7d8",
+       "b4c4"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 53.Ke3 by White. The king goes from f4 to e3. Game phase: endgame.\nLabel: blunder. White's winning chances went from 98.5% to 50.7% (47.8 points lost).\nEvaluation from White's point of view: +11.4 before the move, +0.1 after it.\nWhite had 9 legal moves.\n\nWhat Ke3 does:\n- No capture, check, fork, pin or direct threat.\n\nBlack's best reply to Ke3: Kf8. Line: Ke3 Kf8 Kd4 Ke8 Kc5 Kd7 Kb5 Kc7 Kc4\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before Ke3:\n1. Kf5: +11.4, winning chances 98.5%. Line: Kf5 Kh6 d6 Kh5 d7 Kh4 Kf4 Kh5\n   - Over this line, material stays level for White.\n2. Ke5: +8.0, winning chances 95%. Line: Ke5 Kg6 d6 Kg5 d7 Kh4 Kf4 Kh5\n   - Over this line, material stays level for White.\n3. Kg3: +0.1, winning chances 50.9%. Line: Kg3 Kf6 Kf4 Ke7 Kf5 Kd7 Ke5 Ke7\n   - Over this line, material stays level for White.\nKe3 is not among these."
+ },
+ {
+  "id": 17,
+  "group": "blunder",
+  "game": 9,
+  "ply": 24,
+  "san": "Kc7",
+  "cls": "blunder",
+  "input": {
+   "fenBefore": "8/3k4/7p/8/6P1/8/7P/6K1 b - - 8 46",
+   "uci": "d7c7",
+   "cls": "blunder",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 78
+      },
+      "pv": [
+       "d7e6",
+       "g1g2",
+       "e6f6",
+       "h2h4",
+       "f6e7",
+       "g2f3",
+       "e7f7",
+       "f3e4",
+       "f7e6",
+       "e4d4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 621
+      },
+      "pv": [
+       "d7e7",
+       "g1f2",
+       "e7f6",
+       "h2h4",
+       "f6e6",
+       "f2e2",
+       "e6f6",
+       "e2d3",
+       "f6e5",
+       "d3e3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 662
+      },
+      "pv": [
+       "d7d6",
+       "g1f2",
+       "d6e6",
+       "f2g3",
+       "e6e5",
+       "g3f3",
+       "e5d4",
+       "f3f4",
+       "d4d3",
+       "h2h4"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 845
+      },
+      "pv": [
+       "g1g2",
+       "c7d6",
+       "g2g3",
+       "d6e5",
+       "g3f3",
+       "e5f6",
+       "f3f4",
+       "f6g6",
+       "h2h3",
+       "g6f6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 845
+      },
+      "pv": [
+       "g1f2",
+       "c7d6",
+       "f2g3",
+       "d6e5",
+       "g3f3",
+       "e5f6",
+       "f3f4",
+       "f6g6",
+       "h2h3",
+       "g6f6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 684
+      },
+      "pv": [
+       "g1h1",
+       "c7c6",
+       "h1g2",
+       "c6d5",
+       "g2f3",
+       "d5e5",
+       "h2h4",
+       "e5d5",
+       "f3f4",
+       "d5d4"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 46...Kc7 by Black. The king goes from d7 to c7. Game phase: endgame.\nLabel: blunder. Black's winning chances went from 42.9% to 4.3% (38.6 points lost).\nEvaluation from Black's point of view: -0.8 before the move, -8.4 after it.\nBlack had 9 legal moves.\n\nWhat Kc7 does:\n- No capture, check, fork, pin or direct threat.\n\nWhite's best reply to Kc7: Kg2. Line: Kc7 Kg2 Kd6 Kg3 Ke5 Kf3 Kf6 Kf4 Kg6\n- Over this line, material stays level for Black.\n\nThe engine's top moves for Black in the position before Kc7:\n1. Ke6: -0.8, winning chances 42.9%. Line: Ke6 Kg2 Kf6 h4 Ke7 Kf3 Kf7 Ke4\n   - Over this line, material stays level for Black.\n2. Ke7: -6.2, winning chances 9.2%. Line: Ke7 Kf2 Kf6 h4 Ke6 Ke2 Kf6 Kd3\n   - Over this line, material stays level for Black.\n3. Kd6: -6.6, winning chances 8%. Line: Kd6 Kf2 Ke6 Kg3 Ke5 Kf3 Kd4 Kf4\n   - Over this line, material stays level for Black.\nKc7 is not among these."
+ },
+ {
+  "id": 18,
+  "group": "blunder",
+  "game": 10,
+  "ply": 12,
+  "san": "Kg3",
+  "cls": "blunder",
+  "input": {
+   "fenBefore": "8/8/pp5k/2p5/P7/2P5/1P3K2/8 w - - 0 44",
+   "uci": "f2g3",
+   "cls": "blunder",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 780
+      },
+      "pv": [
+       "f2e3",
+       "h6g5",
+       "e3e4",
+       "g5g6",
+       "e4d5",
+       "g6f6",
+       "d5c6",
+       "a6a5",
+       "c6b6",
+       "f6e6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 780
+      },
+      "pv": [
+       "f2f3",
+       "h6g5",
+       "f3e4",
+       "g5g6",
+       "e4d5",
+       "g6f6",
+       "d5c6",
+       "a6a5",
+       "c6b6",
+       "f6e6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 559
+      },
+      "pv": [
+       "a4a5",
+       "b6b5",
+       "f2f3",
+       "h6g5",
+       "f3e4",
+       "b5b4",
+       "e4d5",
+       "g5f4",
+       "d5c5",
+       "b4b3"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 0
+      },
+      "pv": [
+       "h6g5",
+       "g3f3",
+       "g5f5",
+       "c3c4",
+       "f5e5",
+       "f3e3",
+       "a6a5",
+       "b2b3",
+       "e5f5",
+       "e3f3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 0
+      },
+      "pv": [
+       "h6g7",
+       "g3g4",
+       "g7g6",
+       "g4f4",
+       "g6f6",
+       "f4e4",
+       "f6e6",
+       "c3c4",
+       "a6a5",
+       "b2b3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 0
+      },
+      "pv": [
+       "h6g6",
+       "g3g4",
+       "g6f6",
+       "g4f4",
+       "f6e6",
+       "f4e4",
+       "e6d6",
+       "c3c4",
+       "d6e6",
+       "b2b3"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 44.Kg3 by White. The king goes from f2 to g3. Game phase: endgame.\nLabel: blunder. White's winning chances went from 94.6% to 50% (44.6 points lost).\nEvaluation from White's point of view: +7.8 before the move, 0.0 (level) after it.\nWhite had 12 legal moves.\n\nWhat Kg3 does:\n- No capture, check, fork, pin or direct threat.\n\nBlack's best reply to Kg3: Kg5. Line: Kg3 Kg5 Kf3 Kf5 c4 Ke5 Ke3 a5 b3\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before Kg3:\n1. Ke3: +7.8, winning chances 94.6%. Line: Ke3 Kg5 Ke4 Kg6 Kd5 Kf6 Kc6 a5\n   - Over this line, material stays level for White.\n2. Kf3: +7.8, winning chances 94.6%. Line: Kf3 Kg5 Ke4 Kg6 Kd5 Kf6 Kc6 a5\n   - Over this line, material stays level for White.\n3. a5: +5.6, winning chances 88.7%. Line: a5 b5 Kf3 Kg5 Ke4 b4 Kd5 Kf4\n   - Over this line, material stays level for White.\nKg3 is not among these."
+ },
+ {
+  "id": 19,
+  "group": "blunder",
+  "game": 7,
+  "ply": 1,
+  "san": "Rc4",
+  "cls": "blunder",
+  "input": {
+   "fenBefore": "8/5pk1/6p1/8/3R4/6P1/5PK1/2r5 w - - 0 40",
+   "uci": "d4c4",
+   "cls": "blunder",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 3
+      },
+      "pv": [
+       "g3g4",
+       "c1c3",
+       "d4d7",
+       "c3c2",
+       "d7d6",
+       "g7f8"
+      ]
+     },
+     {
+      "score": {
+       "cp": 3
+      },
+      "pv": [
+       "d4d5",
+       "c1c2",
+       "g3g4",
+       "f7f6",
+       "d5d6",
+       "g7h6",
+       "g2g3",
+       "h6g7",
+       "d6a6",
+       "c2c3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1
+      },
+      "pv": [
+       "d4d2",
+       "g6g5",
+       "g3g4",
+       "c1c6",
+       "d2a2",
+       "g7f6",
+       "g2g3",
+       "f6g6",
+       "a2d2",
+       "g6g7"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": -734
+      },
+      "pv": [
+       "c1c4",
+       "f2f3",
+       "g7f6",
+       "g3g4",
+       "c4a4",
+       "g2g3",
+       "a4a3",
+       "g3f4",
+       "a3c3",
+       "f4e4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 0
+      },
+      "pv": [
+       "c1a1",
+       "f2f3",
+       "f7f5",
+       "g2f2",
+       "g6g5",
+       "g3g4",
+       "a1a2",
+       "f2f1"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1
+      },
+      "pv": [
+       "c1b1",
+       "c4c7",
+       "g7h6",
+       "c7c8",
+       "f7f5",
+       "f2f3",
+       "h6g7"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 40.Rc4 by White. The rook goes from d4 to c4. Game phase: endgame.\nLabel: blunder. White's winning chances went from 50.3% to 6.3% (44 points lost).\nEvaluation from White's point of view: 0.0 (level) before the move, -7.3 after it.\nWhite had 20 legal moves.\n\nWhat Rc4 does:\n- After Rc4, the rook on c4 can be captured by Rxc4, winning 5 points of material.\n\nBlack's best reply to Rc4: Rxc4. Line: Rc4 Rxc4 f3 Kf6 g4 Ra4 Kg3 Ra3 Kf4\n- Rxc4 captures the rook on c4; Black comes out 5 points of material ahead on that square.\n- Over this line, White ends up 5 points of material behind compared with the position before the line.\n\nThe engine's top moves for White in the position before Rc4:\n1. g4: 0.0 (level), winning chances 50.3%. Line: g4 Rc3 Rd7 Rc2 Rd6 Kf8\n   - Over this line, material stays level for White.\n2. Rd5: 0.0 (level), winning chances 50.3%. Line: Rd5 Rc2 g4 f6 Rd6 Kh6 Kg3 Kg7\n   - Over this line, material stays level for White.\n3. Rd2: 0.0 (level), winning chances 50.1%. Line: Rd2 g5 g4 Rc6 Ra2 Kf6 Kg3 Kg6\n   - Over this line, material stays level for White.\nRc4 is not among these."
+ },
+ {
+  "id": 20,
+  "group": "blunder",
+  "game": 8,
+  "ply": 25,
+  "san": "Qg7+",
+  "cls": "blunder",
+  "input": {
+   "fenBefore": "6Q1/8/7k/8/8/8/4K3/8 w - - 5 62",
+   "uci": "g8g7",
+   "cls": "blunder",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "mate": 3
+      },
+      "pv": [
+       "e2f3",
+       "h6h5",
+       "g8g7",
+       "h5h4",
+       "g7g4"
+      ]
+     },
+     {
+      "score": {
+       "mate": 4
+      },
+      "pv": [
+       "e2e3",
+       "h6h5",
+       "g8g7",
+       "h5h4",
+       "e3f4",
+       "h4h3",
+       "g7g3"
+      ]
+     },
+     {
+      "score": {
+       "mate": 4
+      },
+      "pv": [
+       "e2f2",
+       "h6h5",
+       "f2f3",
+       "h5h6",
+       "f3f4",
+       "h6h5",
+       "g8g5"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 0
+      },
+      "pv": [
+       "h6g7",
+       "e2f3",
+       "g7f7",
+       "f3f4",
+       "f7f6",
+       "f4e4",
+       "f6e6",
+       "e4f4"
+      ]
+     },
+     {
+      "score": {
+       "mate": 2
+      },
+      "pv": [
+       "h6h5",
+       "e2f3",
+       "h5h4",
+       "g7g4"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 62.Qg7+ by White. The queen goes from g8 to g7. Game phase: endgame.\nLabel: blunder. White's winning chances went from 100% to 50% (50 points lost).\nEvaluation from White's point of view: forced mate in 3 before the move, 0.0 (level) after it.\nWhite had 29 legal moves.\n\nWhat Qg7+ does:\n- Qg7+ gives check.\n- After Qg7+, the queen on g7 can be captured by Kxg7, winning 9 points of material.\n- Before the move White had a forced checkmate in 3, starting with Kf3. After Qg7+ it is gone.\n\nBlack's best reply to Qg7+: Kxg7. Line: Qg7+ Kxg7 Kf3 Kf7 Kf4 Kf6 Ke4 Ke6 Kf4\n- Kxg7 captures the queen on g7; Black comes out 9 points of material ahead on that square.\n- Over this line, White ends up 9 points of material behind compared with the position before the line.\n\nThe engine's top moves for White in the position before Qg7+:\n1. Kf3: forced mate in 3, winning chances 100%. Line: Kf3 Kh5 Qg7 Kh4 Qg4#\n   - Over this line, material stays level for White.\n2. Ke3: forced mate in 4, winning chances 100%. Line: Ke3 Kh5 Qg7 Kh4 Kf4 Kh3 Qg3#\n   - Over this line, material stays level for White.\n3. Kf2: forced mate in 4, winning chances 100%. Line: Kf2 Kh5 Kf3 Kh6 Kf4 Kh5 Qg5#\n   - Over this line, material stays level for White.\nQg7+ is not among these."
+ },
+ {
+  "id": 21,
+  "group": "blunder",
+  "game": 10,
+  "ply": 4,
+  "san": "Ke2",
+  "cls": "blunder",
+  "input": {
+   "fenBefore": "8/p7/1pp2k2/6N1/8/2P5/PP3K2/8 w - - 2 40",
+   "uci": "f2e2",
+   "cls": "blunder",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 560
+      },
+      "pv": [
+       "g5e4",
+       "f6e6",
+       "f2e2",
+       "e6d5",
+       "e2d3",
+       "d5e5",
+       "d3e3",
+       "e5d5",
+       "e4d2",
+       "d5e5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 559
+      },
+      "pv": [
+       "g5f3",
+       "f6e6",
+       "f2e3",
+       "e6d5",
+       "e3d3",
+       "d5c5",
+       "f3d2",
+       "c5d6",
+       "d3d4",
+       "d6e6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 555
+      },
+      "pv": [
+       "g5h3",
+       "f6e6",
+       "f2e2",
+       "e6f5",
+       "e2e3",
+       "f5e6",
+       "h3f2",
+       "c6c5",
+       "c3c4"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 1
+      },
+      "pv": [
+       "f6g5",
+       "e2e3",
+       "g5f5",
+       "e3d4",
+       "f5f6",
+       "c3c4",
+       "f6e6",
+       "b2b4",
+       "e6d6",
+       "b4b5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 550
+      },
+      "pv": [
+       "f6e5",
+       "e2d3",
+       "e5f5",
+       "g5f3",
+       "c6c5",
+       "f3d2",
+       "f5e6",
+       "d2c4",
+       "e6e7",
+       "c4a3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 550
+      },
+      "pv": [
+       "f6f5",
+       "g5f3",
+       "f5e4",
+       "f3d4",
+       "c6c5",
+       "d4f3",
+       "e4d5",
+       "f3d2",
+       "d5e5",
+       "e2d3"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 40.Ke2 by White. The king goes from f2 to e2. Game phase: endgame.\nLabel: blunder. White's winning chances went from 88.7% to 50.1% (38.6 points lost).\nEvaluation from White's point of view: +5.6 before the move, 0.0 (level) after it.\nWhite had 19 legal moves.\n\nWhat Ke2 does:\n- No capture, check, fork, pin or direct threat.\n\nBlack's best reply to Ke2: Kxg5. Line: Ke2 Kxg5 Ke3 Kf5 Kd4 Kf6 c4 Ke6 b4\n- Kxg5 captures the knight on g5; Black comes out 3 points of material ahead on that square.\n- Over this line, White ends up 3 points of material behind compared with the position before the line.\n\nThe engine's top moves for White in the position before Ke2:\n1. Ne4+: +5.6, winning chances 88.7%. Line: Ne4+ Ke6 Ke2 Kd5 Kd3 Ke5 Ke3 Kd5\n   - Ne4+ gives check.\n   - Over this line, material stays level for White.\n2. Nf3: +5.6, winning chances 88.7%. Line: Nf3 Ke6 Ke3 Kd5 Kd3 Kc5 Nd2 Kd6\n   - Over this line, material stays level for White.\n3. Nh3: +5.5, winning chances 88.5%. Line: Nh3 Ke6 Ke2 Kf5 Ke3 Ke6 Nf2 c5\n   - Over this line, material stays level for White.\nKe2 is not among these."
+ },
+ {
+  "id": 22,
+  "group": "mistake",
+  "game": 1,
+  "ply": 18,
+  "san": "b5",
+  "cls": "mistake",
+  "input": {
+   "fenBefore": "rn2kb1r/pp2qppp/2p2n2/4p1B1/2B1P3/1QN5/PPP2PPP/R3K2R b KQkq - 1 9",
+   "uci": "b7b5",
+   "cls": "mistake",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 218
+      },
+      "pv": [
+       "e7c7",
+       "a2a4",
+       "f8c5",
+       "g5f6",
+       "g7f6",
+       "e1g1",
+       "h8f8",
+       "f1d1",
+       "b8d7",
+       "a4a5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 241
+      },
+      "pv": [
+       "b8a6",
+       "c4a6",
+       "b7a6",
+       "e1g1",
+       "e7b4",
+       "g5f6",
+       "g7f6",
+       "f1d1",
+       "h7h5",
+       "d1d3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 310
+      },
+      "pv": [
+       "a7a6",
+       "a2a4",
+       "a6a5",
+       "g5f6",
+       "g7f6",
+       "e1g1",
+       "h7h5",
+       "f1d1",
+       "e7c7",
+       "d1d3"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 455
+      },
+      "pv": [
+       "c3b5",
+       "e7b4",
+       "b3b4",
+       "f8b4",
+       "c2c3",
+       "c6b5",
+       "c4b5",
+       "b8d7",
+       "c3b4",
+       "f6e4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 136
+      },
+      "pv": [
+       "g5f6",
+       "e7f6",
+       "c3b5",
+       "c6b5",
+       "c4b5",
+       "b8c6",
+       "b3d5",
+       "f8b4",
+       "c2c3",
+       "a8c8"
+      ]
+     },
+     {
+      "score": {
+       "cp": 62
+      },
+      "pv": [
+       "c4e2",
+       "b8d7",
+       "a2a4",
+       "b5b4",
+       "c3d1",
+       "h7h6",
+       "g5f6",
+       "e7f6",
+       "e1g1"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 9...b5 by Black. The pawn goes from b7 to b5. Game phase: middlegame.\nLabel: mistake. Black's winning chances went from 30.9% to 15.8% (15.2 points lost).\nEvaluation from Black's point of view: -2.2 before the move, -4.5 after it.\nBlack had 27 legal moves.\n\nWhat b5 does:\n- No capture, check, fork, pin or direct threat.\n\nWhite's best reply to b5: Nxb5. Line: b5 Nxb5 Qb4+ Qxb4 Bxb4+ c3 cxb5 Bxb5+ Nbd7\n- Nxb5 captures the pawn on b5; counting that square alone, White would be 1 point of material down if the piece is taken back (the line shows what actually happens).\n- After Nxb5, the knight on b5 can be captured by cxb5, winning 2 points of material.\n- After Nxb5, the pawn on e4 is no longer safe: Nxe4 wins 1 point of material. It was safe before the move.\n- Over this line, Black ends up 1 point of material ahead compared with the position before the line.\n\nThe engine's top moves for Black in the position before b5:\n1. Qc7: -2.2, winning chances 30.9%. Line: Qc7 a4 Bc5 Bxf6 gxf6 O-O Rf8 Rfd1\n   - Over this line, material stays level for Black.\n2. Na6: -2.4, winning chances 29.2%. Line: Na6 Bxa6 bxa6 O-O Qb4 Bxf6 gxf6 Rfd1\n   - Over this line, material stays level for Black.\n3. a6: -3.1, winning chances 24.2%. Line: a6 a4 a5 Bxf6 gxf6 O-O h5 Rfd1\n   - Over this line, material stays level for Black.\nb5 is not among these."
+ },
+ {
+  "id": 23,
+  "group": "mistake",
+  "game": 9,
+  "ply": 8,
+  "san": "h6",
+  "cls": "mistake",
+  "input": {
+   "fenBefore": "8/5pkp/8/8/8/5P2/6PP/4K3 b - - 4 38",
+   "uci": "h7h6",
+   "cls": "mistake",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 226
+      },
+      "pv": [
+       "g7f6",
+       "e1f2",
+       "f6f5",
+       "f2g3",
+       "f5g5",
+       "f3f4",
+       "g5g6",
+       "g3f3",
+       "h7h5",
+       "f3e4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 273
+      },
+      "pv": [
+       "f7f5",
+       "e1e2",
+       "g7f6",
+       "e2d3",
+       "f6e5",
+       "d3c4",
+       "h7h5",
+       "g2g3",
+       "f5f4",
+       "c4c5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 281
+      },
+      "pv": [
+       "g7g6",
+       "e1e2",
+       "g6f5",
+       "e2e3",
+       "h7h6",
+       "g2g3",
+       "f5e5",
+       "g3g4",
+       "f7f5",
+       "h2h3"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 468
+      },
+      "pv": [
+       "e1d2",
+       "g7f6",
+       "d2e3",
+       "f6f5",
+       "g2g3",
+       "f5g6",
+       "e3f4",
+       "h6h5",
+       "f4e5",
+       "g6g5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 459
+      },
+      "pv": [
+       "e1e2",
+       "g7g6",
+       "e2e3",
+       "g6f5",
+       "g2g3",
+       "f5e5",
+       "g3g4",
+       "f7f6",
+       "f3f4",
+       "e5d5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 354
+      },
+      "pv": [
+       "e1f2",
+       "g7f6",
+       "f2e3",
+       "f6f5",
+       "g2g3",
+       "f7f6",
+       "e3d4",
+       "f5e6",
+       "d4e4"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 38...h6 by Black. The pawn goes from h7 to h6. Game phase: endgame.\nLabel: mistake. Black's winning chances went from 30.3% to 15.1% (15.2 points lost).\nEvaluation from Black's point of view: -2.3 before the move, -4.7 after it.\nBlack had 10 legal moves.\n\nWhat h6 does:\n- No capture, check, fork, pin or direct threat.\n\nWhite's best reply to h6: Kd2. Line: h6 Kd2 Kf6 Ke3 Kf5 g3 Kg6 Kf4 h5\n- Over this line, material stays level for Black.\n\nThe engine's top moves for Black in the position before h6:\n1. Kf6: -2.3, winning chances 30.3%. Line: Kf6 Kf2 Kf5 Kg3 Kg5 f4+ Kg6 Kf3\n   - Over this line, material stays level for Black.\n2. f5: -2.7, winning chances 26.8%. Line: f5 Ke2 Kf6 Kd3 Ke5 Kc4 h5 g3\n   - Over this line, material stays level for Black.\n3. Kg6: -2.8, winning chances 26.2%. Line: Kg6 Ke2 Kf5 Ke3 h6 g3 Ke5 g4\n   - Over this line, material stays level for Black.\nh6 is not among these."
+ },
+ {
+  "id": 24,
+  "group": "mistake",
+  "game": 3,
+  "ply": 29,
+  "san": "Rb1",
+  "cls": "mistake",
+  "input": {
+   "fenBefore": "r4rk1/pp1b1q1p/2pppp1p/8/1nP3P1/3PPP1N/PP1NB3/R1BQK3 w Q - 1 15",
+   "uci": "a1b1",
+   "cls": "mistake",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 301
+      },
+      "pv": [
+       "d2e4",
+       "d6d5",
+       "e4f2",
+       "e6e5",
+       "a2a3",
+       "b4a6",
+       "e3e4",
+       "h6h5",
+       "c1h6",
+       "h5g4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 276
+      },
+      "pv": [
+       "d2f1",
+       "h6h5",
+       "a2a3",
+       "b4a6",
+       "f1g3",
+       "h5g4",
+       "f3g4",
+       "g8h8",
+       "c1d2",
+       "e6e5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 272
+      },
+      "pv": [
+       "a2a3",
+       "b4a6",
+       "d2f1",
+       "h6h5",
+       "f1g3",
+       "f6f5",
+       "g4f5",
+       "h5h4",
+       "g3e4",
+       "e6f5"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 144
+      },
+      "pv": [
+       "h6h5",
+       "a2a3",
+       "b4a2",
+       "d2e4",
+       "h5g4",
+       "f3g4",
+       "f6f5",
+       "g4f5",
+       "f7f5",
+       "e4f2"
+      ]
+     },
+     {
+      "score": {
+       "cp": 148
+      },
+      "pv": [
+       "b4a2",
+       "d1b3",
+       "a2c1",
+       "b1c1",
+       "f7e7",
+       "b3b7",
+       "f8b8",
+       "b7c7",
+       "b8b2",
+       "d2e4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 178
+      },
+      "pv": [
+       "f6f5",
+       "g4f5",
+       "f7f5",
+       "h3f2",
+       "b4a2",
+       "d1b3",
+       "a2c1",
+       "b1c1",
+       "b7b6",
+       "d3d4"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 15.Rb1 by White. The rook goes from a1 to b1. Game phase: middlegame.\nLabel: mistake. White's winning chances went from 75.2% to 63% (12.2 points lost).\nEvaluation from White's point of view: +3.0 before the move, +1.4 after it.\nWhite had 23 legal moves.\n\nWhat Rb1 does:\n- After Rb1, the pawn on a2 is no longer safe: Nxa2 wins 1 point of material. It was safe before the move.\n\nBlack's best reply to Rb1: h5. Line: Rb1 h5 a3 Na2 Ne4 hxg4 fxg4 f5 gxf5\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before Rb1:\n1. Ne4: +3.0, winning chances 75.2%. Line: Ne4 d5 Nef2 e5 a3 Na6 e4 h5\n   - Over this line, material stays level for White.\n2. Nf1: +2.8, winning chances 73.4%. Line: Nf1 h5 a3 Na6 Ng3 hxg4 fxg4 Kh8\n   - Over this line, material stays level for White.\n3. a3: +2.7, winning chances 73.1%. Line: a3 Na6 Nf1 h5 Ng3 f5 gxf5 h4\n   - Over this line, White ends up 1 point of material ahead compared with the position before the line.\nRb1 is not among these."
+ },
+ {
+  "id": 25,
+  "group": "mistake",
+  "game": 4,
+  "ply": 6,
+  "san": "d5",
+  "cls": "mistake",
+  "input": {
+   "fenBefore": "r1bqkbnr/p1pppppp/p7/8/4P3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 1 3",
+   "uci": "d7d5",
+   "cls": "mistake",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 72
+      },
+      "pv": [
+       "e7e6",
+       "g1e2",
+       "g8e7",
+       "d2d4",
+       "d7d5",
+       "d1d3",
+       "d5e4",
+       "c3e4",
+       "c8b7",
+       "c1d2"
+      ]
+     },
+     {
+      "score": {
+       "cp": 80
+      },
+      "pv": [
+       "c7c5",
+       "d2d4",
+       "c5d4",
+       "d1d4",
+       "e7e6",
+       "c1e3",
+       "g8e7",
+       "g1f3",
+       "e7c6",
+       "d4c4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 83
+      },
+      "pv": [
+       "c8b7",
+       "d2d4",
+       "e7e6",
+       "g1e2",
+       "d7d5",
+       "e4d5",
+       "e6d5",
+       "d1d3",
+       "g8f6",
+       "c1f4"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 210
+      },
+      "pv": [
+       "c3d5",
+       "c8b7",
+       "d5c3",
+       "e7e6",
+       "d2d3",
+       "c7c5",
+       "c1e3",
+       "d8c7",
+       "f2f4",
+       "g8e7"
+      ]
+     },
+     {
+      "score": {
+       "cp": 67
+      },
+      "pv": [
+       "d2d3",
+       "d5e4",
+       "c3e4",
+       "g8f6",
+       "d1e2",
+       "c8b7",
+       "g1f3",
+       "d8d5",
+       "c2c4",
+       "d5f5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 66
+      },
+      "pv": [
+       "g1f3",
+       "d5e4",
+       "c3e4",
+       "g8f6",
+       "d1e2",
+       "e7e6",
+       "d2d3",
+       "c8b7",
+       "c1d2",
+       "f8e7"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 3...d5 by Black. The pawn goes from d7 to d5. Game phase: opening.\nLabel: mistake. Black's winning chances went from 43.4% to 31.6% (11.8 points lost).\nEvaluation from Black's point of view: -0.7 before the move, -2.1 after it.\nBlack had 17 legal moves.\n\nWhat d5 does:\n- After d5, the pawn on d5 can be captured by exd5, winning 1 point of material.\n\nWhite's best reply to d5: Nxd5. Line: d5 Nxd5 Bb7 Nc3 e6 d3 c5 Be3 Qc7\n- Nxd5 captures the pawn on d5; White comes out 1 point of material ahead on that square.\n- Over this line, Black ends up 1 point of material behind compared with the position before the line.\n\nThe engine's top moves for Black in the position before d5:\n1. e6: -0.7, winning chances 43.4%. Line: e6 Nge2 Ne7 d4 d5 Qd3 dxe4 Nxe4\n   - Over this line, material stays level for Black.\n2. c5: -0.8, winning chances 42.7%. Line: c5 d4 cxd4 Qxd4 e6 Be3 Ne7 Nf3\n   - Over this line, material stays level for Black.\n3. Bb7: -0.8, winning chances 42.4%. Line: Bb7 d4 e6 Nge2 d5 exd5 exd5 Qd3\n   - Over this line, material stays level for Black.\nd5 is not among these."
+ },
+ {
+  "id": 26,
+  "group": "mistake",
+  "game": 6,
+  "ply": 14,
+  "san": "exd4",
+  "cls": "mistake",
+  "input": {
+   "fenBefore": "r2qkb1r/pppb1p1p/3p2pn/4p3/3P4/N3PN2/PPP2PPP/R1BQ1RK1 b kq - 0 7",
+   "uci": "e5d4",
+   "cls": "mistake",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": -86
+      },
+      "pv": [
+       "e5e4",
+       "f3d2",
+       "f7f5",
+       "f2f3",
+       "f8g7",
+       "f3e4",
+       "e8g8",
+       "c2c3",
+       "d8e7",
+       "e4f5"
+      ]
+     },
+     {
+      "score": {
+       "cp": -21
+      },
+      "pv": [
+       "f7f6",
+       "e3e4",
+       "h6f7",
+       "a3c4",
+       "f8g7",
+       "d4e5",
+       "d6e5",
+       "d1e2",
+       "e8g8",
+       "f1d1"
+      ]
+     },
+     {
+      "score": {
+       "cp": -19
+      },
+      "pv": [
+       "f8g7",
+       "e3e4",
+       "f7f6",
+       "d4e5",
+       "d6e5",
+       "d1e2",
+       "e8g8",
+       "f1d1",
+       "h6f7",
+       "b2b3"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 94
+      },
+      "pv": [
+       "d1d4",
+       "f7f6",
+       "d4e4",
+       "f8e7",
+       "e4b7",
+       "d8c8",
+       "b7c8",
+       "a8c8",
+       "b2b3",
+       "h6f7"
+      ]
+     },
+     {
+      "score": {
+       "cp": 68
+      },
+      "pv": [
+       "e3d4",
+       "f8g7",
+       "f1e1",
+       "e8f8",
+       "c1g5",
+       "d8c8",
+       "c2c4",
+       "h6f5",
+       "g5d2",
+       "g7f6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 55
+      },
+      "pv": [
+       "f1e1",
+       "d4d3",
+       "c2d3",
+       "f8g7",
+       "e3e4",
+       "d7g4",
+       "c1f4",
+       "g4f3",
+       "d1f3",
+       "e8g8"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 7...exd4 by Black. The pawn goes from e5 to d4. Game phase: opening.\nLabel: mistake. Black's winning chances went from 57.9% to 41.4% (16.4 points lost).\nEvaluation from Black's point of view: +0.9 before the move, -0.9 after it.\nBlack had 35 legal moves.\n\nWhat exd4 does:\n- exd4 captures the pawn on d4; it is an even exchange on that square once the recapture is counted.\n\nWhite's best reply to exd4: Qxd4. Line: exd4 Qxd4 f6 Qe4+ Be7 Qxb7 Qc8 Qxc8+ Rxc8\n- Qxd4 takes back, capturing the pawn on d4; White comes out 1 point of material ahead on that square.\n- Over this line, Black ends up 2 points of material behind compared with the position before the line.\n\nThe engine's top moves for Black in the position before exd4:\n1. e4: +0.9, winning chances 57.9%. Line: e4 Nd2 f5 f3 Bg7 fxe4 O-O c3\n   - Over this line, Black ends up 1 point of material behind compared with the position before the line.\n2. f6: +0.2, winning chances 51.9%. Line: f6 e4 Nf7 Nc4 Bg7 dxe5 dxe5 Qe2\n   - Over this line, material stays level for Black.\n3. Bg7: +0.2, winning chances 51.7%. Line: Bg7 e4 f6 dxe5 dxe5 Qe2 O-O Rd1\n   - Over this line, material stays level for Black.\nexd4 is not among these."
+ },
+ {
+  "id": 27,
+  "group": "mistake",
+  "game": 4,
+  "ply": 7,
+  "san": "exd5",
+  "cls": "mistake",
+  "input": {
+   "fenBefore": "r1bqkbnr/p1p1pppp/p7/3p4/4P3/2N5/PPPP1PPP/R1BQK1NR w KQkq - 0 4",
+   "uci": "e4d5",
+   "cls": "mistake",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 210
+      },
+      "pv": [
+       "c3d5",
+       "c8b7",
+       "d5c3",
+       "e7e6",
+       "d2d3",
+       "c7c5",
+       "c1e3",
+       "d8c7",
+       "f2f4",
+       "g8e7"
+      ]
+     },
+     {
+      "score": {
+       "cp": 67
+      },
+      "pv": [
+       "d2d3",
+       "d5e4",
+       "c3e4",
+       "g8f6",
+       "d1e2",
+       "c8b7",
+       "g1f3",
+       "d8d5",
+       "c2c4",
+       "d5f5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 66
+      },
+      "pv": [
+       "g1f3",
+       "d5e4",
+       "c3e4",
+       "g8f6",
+       "d1e2",
+       "e7e6",
+       "d2d3",
+       "c8b7",
+       "c1d2",
+       "f8e7"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 55
+      },
+      "pv": [
+       "g8f6",
+       "g1f3",
+       "f6d5",
+       "e1g1",
+       "e7e6",
+       "d2d4",
+       "c8b7",
+       "f1e1",
+       "f8e7",
+       "f3e5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 61
+      },
+      "pv": [
+       "c8b7",
+       "g1f3",
+       "g8f6",
+       "e1g1",
+       "f6d5",
+       "f1e1",
+       "e7e6",
+       "d2d4",
+       "f8e7",
+       "f3e5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 110
+      },
+      "pv": [
+       "g7g6",
+       "g1f3",
+       "g8f6",
+       "e1g1",
+       "c8b7",
+       "d2d4",
+       "f8g7",
+       "f1e1",
+       "e8g8",
+       "f3e5"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 4.exd5 by White. The pawn goes from e4 to d5. Game phase: opening.\nLabel: mistake. White's winning chances went from 68.4% to 55% (13.4 points lost).\nEvaluation from White's point of view: +2.1 before the move, +0.6 after it.\nWhite had 29 legal moves.\n\nWhat exd5 does:\n- exd5 captures the pawn on d5; White comes out 1 point of material ahead on that square.\n\nBlack's best reply to exd5: Nf6. Line: exd5 Nf6 Nf3 Nxd5 O-O e6 d4 Bb7 Re1\n- Over this line, White ends up 1 point of material behind compared with the position before the line.\n\nThe engine's top moves for White in the position before exd5:\n1. Nxd5: +2.1, winning chances 68.4%. Line: Nxd5 Bb7 Nc3 e6 d3 c5 Be3 Qc7\n   - Nxd5 captures the pawn on d5; White comes out 1 point of material ahead on that square.\n   - Over this line, White ends up 1 point of material ahead compared with the position before the line.\n2. d3: +0.7, winning chances 56.1%. Line: d3 dxe4 Nxe4 Nf6 Qe2 Bb7 Nf3 Qd5\n   - Over this line, material stays level for White.\n3. Nf3: +0.7, winning chances 56%. Line: Nf3 dxe4 Nxe4 Nf6 Qe2 e6 d3 Bb7\n   - Over this line, material stays level for White.\nexd5 is not among these."
+ },
+ {
+  "id": 28,
+  "group": "mistake",
+  "game": 3,
+  "ply": 35,
+  "san": "Ng1",
+  "cls": "mistake",
+  "input": {
+   "fenBefore": "r3brk1/pp5q/2pppp1p/8/2P3P1/4PP1N/PP1N4/1RBQK3 w - - 0 18",
+   "uci": "h3g1",
+   "cls": "mistake",
+   "inBook": false,
+   "prevCaptureOn": "h7",
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 91
+      },
+      "pv": [
+       "b2b3",
+       "h6h5",
+       "g4h5",
+       "e8h5",
+       "b1b2",
+       "h5g6",
+       "h3f2",
+       "f8f7",
+       "d2f1",
+       "d6d5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 77
+      },
+      "pv": [
+       "h3f2",
+       "e8g6",
+       "b1a1",
+       "h6h5",
+       "g4h5",
+       "h7h5",
+       "d2f1",
+       "e6e5",
+       "e3e4",
+       "f6f5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 45
+      },
+      "pv": [
+       "d1e2",
+       "h6h5",
+       "g4g5",
+       "e6e5",
+       "e2g2",
+       "h7g6",
+       "b2b3",
+       "e8d7",
+       "c1a3",
+       "d7h3"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": -101
+      },
+      "pv": [
+       "e8g6",
+       "b1a1",
+       "h6h5",
+       "g4h5",
+       "h7h5",
+       "d1e2",
+       "g8f7",
+       "e3e4",
+       "d6d5",
+       "c4d5"
+      ]
+     },
+     {
+      "score": {
+       "cp": -93
+      },
+      "pv": [
+       "h6h5",
+       "g4h5",
+       "h7h5",
+       "d1e2",
+       "g8f7",
+       "e2f1",
+       "f8g8",
+       "g1e2",
+       "h5h4",
+       "e1d1"
+      ]
+     },
+     {
+      "score": {
+       "cp": -39
+      },
+      "pv": [
+       "e6e5",
+       "d1e2",
+       "h6h5",
+       "g4h5",
+       "h7h5",
+       "e2g2",
+       "e8g6",
+       "e3e4",
+       "g8f7",
+       "d2f1"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 18.Ng1 by White. The knight goes from h3 to g1. Game phase: middlegame.\nLabel: mistake. White's winning chances went from 58.3% to 40.8% (17.5 points lost).\nEvaluation from White's point of view: +0.9 before the move, -1.0 after it.\nWhite had 23 legal moves.\n\nWhat Ng1 does:\n- No capture, check, fork, pin or direct threat.\n\nBlack's best reply to Ng1: Bg6. Line: Ng1 Bg6 Ra1 h5 gxh5 Qxh5 Qe2 Kf7 e4\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before Ng1:\n1. b3: +0.9, winning chances 58.3%. Line: b3 h5 gxh5 Bxh5 Rb2 Bg6 Nf2 Rf7\n   - Over this line, material stays level for White.\n2. Nf2: +0.8, winning chances 57%. Line: Nf2 Bg6 Ra1 h5 gxh5 Qxh5 Nf1 e5\n   - Over this line, material stays level for White.\n3. Qe2: +0.5, winning chances 54.1%. Line: Qe2 h5 g5 e5 Qg2 Qg6 b3 Bd7\n   - Over this line, material stays level for White.\nNg1 is not among these."
+ },
+ {
+  "id": 29,
+  "group": "inaccuracy",
+  "game": 1,
+  "ply": 12,
+  "san": "Nf6",
+  "cls": "inaccuracy",
+  "input": {
+   "fenBefore": "rn1qkbnr/ppp2ppp/8/4p3/2B1P3/5Q2/PPP2PPP/RNB1K2R b KQkq - 1 6",
+   "uci": "g8f6",
+   "cls": "inaccuracy",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 128
+      },
+      "pv": [
+       "d8f6",
+       "f3b3",
+       "b8d7",
+       "b3b7",
+       "a8b8",
+       "b7a6",
+       "f6a6",
+       "c4a6",
+       "d7c5",
+       "a6d3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 150
+      },
+      "pv": [
+       "d8d7",
+       "f3b3",
+       "c7c6",
+       "c1e3",
+       "g8f6",
+       "b1d2",
+       "b7b5",
+       "c4e2",
+       "b8a6",
+       "a2a4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 186
+      },
+      "pv": [
+       "d8e7",
+       "c1g5",
+       "g8f6",
+       "b1c3",
+       "c7c6",
+       "e1c1",
+       "b8d7",
+       "d1d2",
+       "d7c5",
+       "h1d1"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 233
+      },
+      "pv": [
+       "f3b3",
+       "f8c5",
+       "c4f7",
+       "e8e7",
+       "e1g1",
+       "b8c6",
+       "f7c4",
+       "c6a5",
+       "b3b5",
+       "b7b6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 106
+      },
+      "pv": [
+       "c1e3",
+       "b8d7",
+       "g2g4",
+       "h7h6",
+       "h2h4",
+       "f8c5",
+       "g4g5",
+       "h6g5",
+       "h4g5",
+       "h8h1"
+      ]
+     },
+     {
+      "score": {
+       "cp": 105
+      },
+      "pv": [
+       "c1g5",
+       "f8c5",
+       "b1c3",
+       "c7c6",
+       "a2a3",
+       "h7h6",
+       "g5h4",
+       "d8e7"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 6...Nf6 by Black. The knight goes from g8 to f6. Game phase: opening.\nLabel: inaccuracy. Black's winning chances went from 38.4% to 29.8% (8.7 points lost).\nEvaluation from Black's point of view: -1.3 before the move, -2.3 after it.\nBlack had 37 legal moves.\n\nWhat Nf6 does:\n- No capture, check, fork, pin or direct threat.\n\nWhite's best reply to Nf6: Qb3. Line: Nf6 Qb3 Bc5 Bxf7+ Ke7 O-O Nc6 Bc4 Na5\n- After Qb3, the pawn on e4 is no longer safe: Nxe4 wins 1 point of material. It was safe before the move.\n- Over this line, Black ends up 1 point of material behind compared with the position before the line.\n\nThe engine's top moves for Black in the position before Nf6:\n1. Qf6: -1.3, winning chances 38.4%. Line: Qf6 Qb3 Nd7 Qxb7 Rb8 Qa6 Qxa6 Bxa6\n   - Over this line, Black ends up 1 point of material behind compared with the position before the line.\n2. Qd7: -1.5, winning chances 36.5%. Line: Qd7 Qb3 c6 Be3 Nf6 Nd2 b5 Be2\n   - Over this line, material stays level for Black.\n3. Qe7: -1.9, winning chances 33.5%. Line: Qe7 Bg5 Nf6 Nc3 c6 O-O-O Nbd7 Rd2\n   - Over this line, material stays level for Black.\nNf6 is not among these."
+ },
+ {
+  "id": 30,
+  "group": "inaccuracy",
+  "game": 6,
+  "ply": 7,
+  "san": "Na3",
+  "cls": "inaccuracy",
+  "input": {
+   "fenBefore": "r2qkbnr/pppbpppp/3p4/8/8/4P3/PPPP1PPP/RNBQK1NR w KQkq - 0 4",
+   "uci": "b1a3",
+   "cls": "inaccuracy",
+   "inBook": false,
+   "prevCaptureOn": "d7",
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": -43
+      },
+      "pv": [
+       "d2d4",
+       "e7e5",
+       "g1e2",
+       "h7h5",
+       "e3e4",
+       "d8f6",
+       "e1g1",
+       "f6g6",
+       "d1d3",
+       "f7f5"
+      ]
+     },
+     {
+      "score": {
+       "cp": -43
+      },
+      "pv": [
+       "g1e2",
+       "e7e5",
+       "d2d4",
+       "d8g5",
+       "e1g1",
+       "e8c8",
+       "b1c3",
+       "g5g6",
+       "e3e4",
+       "f7f5"
+      ]
+     },
+     {
+      "score": {
+       "cp": -59
+      },
+      "pv": [
+       "e3e4",
+       "e7e5",
+       "d2d4",
+       "e5d4",
+       "d1d4",
+       "d8f6",
+       "d4f6",
+       "g8f6",
+       "b1c3",
+       "d7c6"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": -114
+      },
+      "pv": [
+       "e7e5",
+       "g1e2",
+       "h7h5",
+       "d2d4",
+       "d8g5",
+       "e1g1",
+       "e5e4",
+       "c2c4",
+       "h5h4",
+       "d1b3"
+      ]
+     },
+     {
+      "score": {
+       "cp": -93
+      },
+      "pv": [
+       "h7h5",
+       "e3e4",
+       "e7e5",
+       "d2d3",
+       "d8f6",
+       "c2c4",
+       "f6g6",
+       "g1f3",
+       "g6g2",
+       "h1g1"
+      ]
+     },
+     {
+      "score": {
+       "cp": -89
+      },
+      "pv": [
+       "f7f5",
+       "d2d4",
+       "e7e5",
+       "g1e2",
+       "h7h5",
+       "c2c4",
+       "g8f6",
+       "a3b5",
+       "h5h4",
+       "h2h3"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 4.Na3 by White. The knight goes from b1 to a3. Game phase: opening.\nLabel: inaccuracy. White's winning chances went from 46.1% to 39.7% (6.4 points lost).\nEvaluation from White's point of view: -0.4 before the move, -1.1 after it.\nWhite had 26 legal moves.\n\nWhat Na3 does:\n- No capture, check, fork, pin or direct threat.\n\nBlack's best reply to Na3: e5. Line: Na3 e5 Ne2 h5 d4 Qg5 O-O e4 c4\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before Na3:\n1. d4: -0.4, winning chances 46.1%. Line: d4 e5 Ne2 h5 e4 Qf6 O-O Qg6\n   - Over this line, material stays level for White.\n2. Ne2: -0.4, winning chances 46.1%. Line: Ne2 e5 d4 Qg5 O-O O-O-O Nbc3 Qg6\n   - Over this line, material stays level for White.\n3. e4: -0.6, winning chances 44.6%. Line: e4 e5 d4 exd4 Qxd4 Qf6 Qxf6 Nxf6\n   - Over this line, material stays level for White.\nNa3 is not among these."
+ },
+ {
+  "id": 31,
+  "group": "inaccuracy",
+  "game": 4,
+  "ply": 47,
+  "san": "Rd8+",
+  "cls": "inaccuracy",
+  "input": {
+   "fenBefore": "2k5/5p1p/p7/6p1/8/2P3P1/PP2NK1P/3R4 w - - 2 24",
+   "uci": "d1d8",
+   "cls": "inaccuracy",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 1047
+      },
+      "pv": [
+       "f2e1",
+       "f7f6",
+       "d1d5",
+       "c8b7",
+       "d5f5",
+       "b7c7",
+       "f5f6",
+       "a6a5",
+       "f6f5",
+       "h7h6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1047
+      },
+      "pv": [
+       "d1d5",
+       "h7h6",
+       "f2e1",
+       "f7f6",
+       "d5f5",
+       "a6a5",
+       "f5f6",
+       "c8d7",
+       "f6f5",
+       "d7c7"
+      ]
+     },
+     {
+      "score": {
+       "cp": 972
+      },
+      "pv": [
+       "h2h4",
+       "g5h4",
+       "g3h4",
+       "c8b7",
+       "f2e1",
+       "a6a5",
+       "d1d4",
+       "f7f5",
+       "d4f4",
+       "b7b8"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 584
+      },
+      "pv": [
+       "c8d8",
+       "f2g1",
+       "d8e8",
+       "e2d4",
+       "e8d7",
+       "g3g4",
+       "d7e7",
+       "d4f5",
+       "e7e8"
+      ]
+     },
+     {
+      "score": {
+       "cp": 995
+      },
+      "pv": [
+       "c8c7",
+       "d8d5",
+       "h7h6",
+       "d5f5",
+       "a6a5",
+       "f5f7",
+       "c7c8",
+       "g3g4",
+       "c8d8",
+       "e2d4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1052
+      },
+      "pv": [
+       "c8b7",
+       "d8d7",
+       "b7c6",
+       "d7f7",
+       "c6d6",
+       "f7f5",
+       "g5g4",
+       "f5f6",
+       "d6d7",
+       "f6a6"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 24.Rd8+ by White. The rook goes from d1 to d8. Game phase: endgame.\nLabel: inaccuracy. White's winning chances went from 97.9% to 89.6% (8.4 points lost).\nEvaluation from White's point of view: +10.5 before the move, +5.8 after it.\nWhite had 32 legal moves.\n\nWhat Rd8+ does:\n- Rd8+ gives check.\n- After Rd8+, the rook on d8 can be captured by Kxd8, winning 5 points of material.\n\nBlack's best reply to Rd8+: Kxd8. Line: Rd8+ Kxd8 Kg1 Ke8 Nd4 Kd7 g4 Ke7 Nf5+\n- Kxd8 captures the rook on d8; Black comes out 5 points of material ahead on that square.\n- Over this line, White ends up 5 points of material behind compared with the position before the line.\n\nThe engine's top moves for White in the position before Rd8+:\n1. Ke1: +10.5, winning chances 97.9%. Line: Ke1 f6 Rd5 Kb7 Rf5 Kc7 Rxf6 a5\n   - Over this line, White ends up 1 point of material ahead compared with the position before the line.\n2. Rd5: +10.5, winning chances 97.9%. Line: Rd5 h6 Ke1 f6 Rf5 a5 Rxf6 Kd7\n   - Over this line, White ends up 1 point of material ahead compared with the position before the line.\n3. h4: +9.7, winning chances 97.3%. Line: h4 gxh4 gxh4 Kb7 Ke1 a5 Rd4 f5\n   - Over this line, material stays level for White.\nRd8+ is not among these."
+ },
+ {
+  "id": 32,
+  "group": "inaccuracy",
+  "game": 9,
+  "ply": 21,
+  "san": "Kf1",
+  "cls": "inaccuracy",
+  "input": {
+   "fenBefore": "4k3/8/7p/8/6P1/8/5K1P/8 w - - 5 45",
+   "uci": "f2f1",
+   "cls": "inaccuracy",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 1022
+      },
+      "pv": [
+       "f2g3",
+       "e8f7",
+       "g3f4",
+       "f7g6",
+       "h2h3",
+       "g6f6",
+       "h3h4",
+       "f6e6",
+       "f4e4",
+       "e6f6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1022
+      },
+      "pv": [
+       "f2e3",
+       "h6h5",
+       "g4g5",
+       "e8d7",
+       "e3f4",
+       "d7c6",
+       "f4f5",
+       "c6b5",
+       "g5g6",
+       "h5h4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 869
+      },
+      "pv": [
+       "f2f3",
+       "e8f7",
+       "f3f4",
+       "f7g6",
+       "h2h3",
+       "g6f6",
+       "h3h4",
+       "f6e6",
+       "f4e4",
+       "e6f6"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 649
+      },
+      "pv": [
+       "e8e7",
+       "f1f2",
+       "e7f6",
+       "h2h4",
+       "f6e6",
+       "f2e2",
+       "e6d6",
+       "e2f3",
+       "d6d5",
+       "f3f4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 677
+      },
+      "pv": [
+       "e8f7",
+       "h2h4",
+       "f7e7",
+       "f1e1",
+       "e7d6",
+       "e1d2",
+       "d6d5",
+       "d2d3",
+       "d5e5",
+       "d3e3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 686
+      },
+      "pv": [
+       "e8d7",
+       "f1g2",
+       "d7d6",
+       "g2g3",
+       "d6e5",
+       "g3f3",
+       "e5d5",
+       "f3f4",
+       "d5d4",
+       "h2h4"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 45.Kf1 by White. The king goes from f2 to f1. Game phase: endgame.\nLabel: inaccuracy. White's winning chances went from 97.7% to 91.6% (6.1 points lost).\nEvaluation from White's point of view: +10.2 before the move, +6.5 after it.\nWhite had 11 legal moves.\n\nWhat Kf1 does:\n- No capture, check, fork, pin or direct threat.\n\nBlack's best reply to Kf1: Ke7. Line: Kf1 Ke7 Kf2 Kf6 h4 Ke6 Ke2 Kd6 Kf3\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before Kf1:\n1. Kg3: +10.2, winning chances 97.7%. Line: Kg3 Kf7 Kf4 Kg6 h3 Kf6 h4 Ke6\n   - Over this line, material stays level for White.\n2. Ke3: +10.2, winning chances 97.7%. Line: Ke3 h5 g5 Kd7 Kf4 Kc6 Kf5 Kb5\n   - Over this line, material stays level for White.\n3. Kf3: +8.7, winning chances 96.1%. Line: Kf3 Kf7 Kf4 Kg6 h3 Kf6 h4 Ke6\n   - Over this line, material stays level for White.\nKf1 is not among these."
+ },
+ {
+  "id": 33,
+  "group": "good move",
+  "game": 1,
+  "ply": 9,
+  "san": "Qxf3",
+  "cls": "best",
+  "input": {
+   "fenBefore": "rn1qkbnr/ppp2ppp/3p4/4P3/4P3/5b2/PPP2PPP/RNBQKB1R w KQkq - 0 5",
+   "uci": "d1f3",
+   "cls": "best",
+   "inBook": false,
+   "prevCaptureOn": "f3",
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 139
+      },
+      "pv": [
+       "d1f3",
+       "d6e5",
+       "f1c4",
+       "d8f6",
+       "f3h3",
+       "b8d7",
+       "b1c3",
+       "e8c8",
+       "c1e3",
+       "f8b4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 86
+      },
+      "pv": [
+       "g2f3",
+       "b8c6",
+       "f1b5",
+       "d6e5",
+       "d1d8",
+       "a8d8",
+       "b5c6",
+       "b7c6",
+       "b1d2",
+       "g8e7"
+      ]
+     },
+     {
+      "score": {
+       "cp": -310
+      },
+      "pv": [
+       "d1d5",
+       "c7c6",
+       "d5b3",
+       "f3e4",
+       "b1c3",
+       "e4f5",
+       "c1e3",
+       "b8d7",
+       "e5d6",
+       "f8d6"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 153
+      },
+      "pv": [
+       "d6e5",
+       "f1c4",
+       "d8f6",
+       "f3b3",
+       "b8d7",
+       "b3b7",
+       "a8b8",
+       "b7a6",
+       "f6a6",
+       "c4a6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 202
+      },
+      "pv": [
+       "b8d7",
+       "e5d6",
+       "f8d6",
+       "b1c3",
+       "g8f6",
+       "c1f4",
+       "d7e5",
+       "f3e2",
+       "e5d3",
+       "e2d3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 252
+      },
+      "pv": [
+       "b8c6",
+       "f3b3",
+       "d8c8",
+       "e5d6",
+       "f8d6",
+       "b1c3",
+       "a7a6",
+       "c3d5",
+       "g8e7",
+       "c1e3"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 5.Qxf3 by White. The queen goes from d1 to f3. Game phase: opening.\nLabel: best. White's winning chances went from 62.5% to 62.5%.\nEvaluation from White's point of view: +1.4 before the move, +1.5 after it.\nWhite had 35 legal moves.\n\nWhat Qxf3 does:\n- Qxf3 takes back, capturing the bishop on f3; White comes out 3 points of material ahead on that square.\n\nBlack's best reply to Qxf3: dxe5. Line: Qxf3 dxe5 Bc4 Qf6 Qb3 Nd7 Qxb7 Rb8 Qa6\n- dxe5 captures the pawn on e5; Black comes out 1 point of material ahead on that square.\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before Qxf3:\n1. Qxf3 (the move played): +1.4, winning chances 62.5%. Line: Qxf3 dxe5 Bc4 Qf6 Qh3 Nd7 Nc3 O-O-O\n   - Over this line, White ends up 2 points of material ahead compared with the position before the line.\n2. gxf3: +0.9, winning chances 57.9%. Line: gxf3 Nc6 Bb5 dxe5 Qxd8+ Rxd8 Bxc6+ bxc6\n   - Over this line, White ends up 2 points of material ahead compared with the position before the line.\n3. Qd5: -3.1, winning chances 24.2%. Line: Qd5 c6 Qb3 Bxe4 Nc3 Bf5 Be3 Nd7\n   - Over this line, White ends up 1 point of material behind compared with the position before the line."
+ },
+ {
+  "id": 34,
+  "group": "good move",
+  "game": 6,
+  "ply": 41,
+  "san": "Kf1",
+  "cls": "excellent",
+  "input": {
+   "fenBefore": "4k3/1p2b2p/3p4/8/2PB1p2/P7/P4P1P/R1R3K1 w - - 0 21",
+   "uci": "g1f1",
+   "cls": "excellent",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 1149
+      },
+      "pv": [
+       "a1b1",
+       "e7d8",
+       "b1b7",
+       "h7h5",
+       "f2f3",
+       "d8g5",
+       "g1h1",
+       "e8d8",
+       "c1b1",
+       "d8c8"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1149
+      },
+      "pv": [
+       "c1b1",
+       "b7b6",
+       "b1b6",
+       "d6d5",
+       "c4d5",
+       "h7h5",
+       "g1h1",
+       "h5h4",
+       "f2f3",
+       "e7f8"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1109
+      },
+      "pv": [
+       "g1h1",
+       "e8d7",
+       "c1g1",
+       "d7c6",
+       "g1g7",
+       "e7d8",
+       "f2f3",
+       "h7h5",
+       "a1b1",
+       "d8c7"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 936
+      },
+      "pv": [
+       "e8d7",
+       "c1c3",
+       "e7d8",
+       "c3h3",
+       "d8g5",
+       "h3h7",
+       "d7c6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 944
+      },
+      "pv": [
+       "e8d8",
+       "c1c3",
+       "d8d7",
+       "c3d3",
+       "e7g5",
+       "c4c5",
+       "d6c5",
+       "d4c5",
+       "d7c6",
+       "a1d1"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1009
+      },
+      "pv": [
+       "e7g5",
+       "c1b1",
+       "b7b6",
+       "b1b3",
+       "e8d7",
+       "a1d1",
+       "g5e7"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 21.Kf1 by White. The king goes from g1 to f1. Game phase: endgame.\nLabel: excellent. White's winning chances went from 98.6% to 96.9% (1.7 points lost).\nEvaluation from White's point of view: +11.5 before the move, +9.4 after it.\nWhite had 25 legal moves.\n\nWhat Kf1 does:\n- No capture, check, fork, pin or direct threat.\n\nBlack's best reply to Kf1: Kd7. Line: Kf1 Kd7 Rc3 Bd8 Rh3 Bg5 Rxh7+ Kc6\n- Over this line, White ends up 1 point of material ahead compared with the position before the line.\n\nThe engine's top moves for White in the position before Kf1:\n1. Rab1: +11.5, winning chances 98.6%. Line: Rab1 Bd8 Rxb7 h5 f3 Bg5 Kh1 Kd8\n   - Over this line, White ends up 1 point of material ahead compared with the position before the line.\n2. Rcb1: +11.5, winning chances 98.6%. Line: Rcb1 b6 Rxb6 d5 cxd5 h5 Kh1 h4\n   - Over this line, White ends up 2 points of material ahead compared with the position before the line.\n3. Kh1: +11.1, winning chances 98.3%. Line: Kh1 Kd7 Rg1 Kc6 Rg7 Bd8 f3 h5\n   - Over this line, material stays level for White.\nKf1 is not among these."
+ },
+ {
+  "id": 35,
+  "group": "good move",
+  "game": 4,
+  "ply": 52,
+  "san": "Kc8",
+  "cls": "excellent",
+  "input": {
+   "fenBefore": "3k4/5p1p/p7/8/2P3p1/6P1/PP2N2P/5K2 b - - 1 26",
+   "uci": "d8c8",
+   "cls": "excellent",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 587
+      },
+      "pv": [
+       "d8c7",
+       "b2b3",
+       "c7d6",
+       "b3b4",
+       "d6c6",
+       "f1e1",
+       "h7h6",
+       "a2a4",
+       "f7f6",
+       "e2f4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 590
+      },
+      "pv": [
+       "d8e8",
+       "f1e1",
+       "e8d7",
+       "b2b4",
+       "d7c7",
+       "a2a4",
+       "c7b7",
+       "b4b5",
+       "a6b5",
+       "a4b5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 591
+      },
+      "pv": [
+       "d8d7",
+       "b2b4",
+       "d7c6",
+       "f1e1",
+       "f7f6",
+       "a2a4",
+       "c6b6",
+       "e2c3"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 590
+      },
+      "pv": [
+       "c4c5",
+       "c8b8",
+       "e2d4",
+       "b8c7",
+       "c5c6",
+       "c7d6",
+       "b2b4",
+       "d6c7",
+       "f1e2",
+       "c7b6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 586
+      },
+      "pv": [
+       "b2b4",
+       "c8b8",
+       "b4b5",
+       "a6b5",
+       "c4b5",
+       "b8c7",
+       "e2d4",
+       "c7b6",
+       "d4f5",
+       "b6c7"
+      ]
+     },
+     {
+      "score": {
+       "cp": 581
+      },
+      "pv": [
+       "e2d4",
+       "a6a5",
+       "c4c5",
+       "f7f6",
+       "c5c6",
+       "c8d8",
+       "c6c7",
+       "d8c8"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 26...Kc8 by Black. The king goes from d8 to c8. Game phase: endgame.\nLabel: excellent. Black's winning chances went from 10.3% to 10.2% (0.1 points lost).\nEvaluation from Black's point of view: -5.9 before the move, -5.9 after it.\nBlack had 10 legal moves.\n\nWhat Kc8 does:\n- No capture, check, fork, pin or direct threat.\n\nWhite's best reply to Kc8: c5. Line: Kc8 c5 Kb8 Nd4 Kc7 c6 Kd6 b4 Kc7\n- Over this line, material stays level for Black.\n\nThe engine's top moves for Black in the position before Kc8:\n1. Kc7: -5.9, winning chances 10.3%. Line: Kc7 b3 Kd6 b4 Kc6 Ke1 h6 a4\n   - Over this line, material stays level for Black.\n2. Ke8: -5.9, winning chances 10.2%. Line: Ke8 Ke1 Kd7 b4 Kc7 a4 Kb7 b5\n   - Over this line, material stays level for Black.\n3. Kd7: -5.9, winning chances 10.2%. Line: Kd7 b4 Kc6 Ke1 f6 a4 Kb6 Nc3\n   - Over this line, material stays level for Black.\nKc8 is not among these."
+ },
+ {
+  "id": 36,
+  "group": "good move",
+  "game": 4,
+  "ply": 45,
+  "san": "Rd1+",
+  "cls": "excellent",
+  "input": {
+   "fenBefore": "3k4/5p1p/p7/6p1/8/2P3P1/PP2NK1P/R7 w - - 0 23",
+   "uci": "a1d1",
+   "cls": "excellent",
+   "inBook": false,
+   "prevCaptureOn": "d8",
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 1005
+      },
+      "pv": [
+       "e2d4",
+       "a6a5",
+       "f2e2",
+       "g5g4",
+       "a1f1",
+       "d8e7"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1002
+      },
+      "pv": [
+       "f2e3",
+       "h7h5",
+       "e2d4",
+       "g5g4",
+       "a1e1",
+       "d8e7",
+       "e3d3",
+       "e7f6",
+       "b2b4",
+       "f6g6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 999
+      },
+      "pv": [
+       "a1f1",
+       "g5g4",
+       "e2d4",
+       "h7h5",
+       "f2e3",
+       "d8e7",
+       "b2b4",
+       "e7f8",
+       "f1e1",
+       "f7f6"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 924
+      },
+      "pv": [
+       "d8c7",
+       "h2h4",
+       "h7h6",
+       "h4g5",
+       "h6g5",
+       "f2e1",
+       "c7c6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 956
+      },
+      "pv": [
+       "d8c8",
+       "h2h3",
+       "h7h6",
+       "h3h4",
+       "f7f5",
+       "h4g5",
+       "h6g5",
+       "d1d5",
+       "f5f4",
+       "d5g5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1048
+      },
+      "pv": [
+       "d8e7",
+       "g3g4",
+       "a6a5",
+       "b2b4",
+       "f7f5",
+       "g4f5",
+       "a5b4",
+       "c3b4",
+       "g5g4",
+       "b4b5"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 23.Rd1+ by White. The rook goes from a1 to d1. Game phase: endgame.\nLabel: excellent. White's winning chances went from 97.6% to 96.8% (0.8 points lost).\nEvaluation from White's point of view: +10.1 before the move, +9.2 after it.\nWhite had 25 legal moves.\n\nWhat Rd1+ does:\n- Rd1+ gives check.\n\nBlack's best reply to Rd1+: Kc7. Line: Rd1+ Kc7 h4 h6 hxg5 hxg5 Ke1 Kc6\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before Rd1+:\n1. Nd4: +10.1, winning chances 97.6%. Line: Nd4 a5 Ke2 g4 Rf1 Ke7\n   - Over this line, material stays level for White.\n2. Ke3: +10.0, winning chances 97.6%. Line: Ke3 h5 Nd4 g4 Re1 Ke7 Kd3+ Kf6\n   - Over this line, material stays level for White.\n3. Rf1: +10.0, winning chances 97.5%. Line: Rf1 g4 Nd4 h5 Ke3 Ke7 b4 Kf8\n   - Over this line, material stays level for White.\nRd1+ is not among these."
+ },
+ {
+  "id": 37,
+  "group": "good move",
+  "game": 6,
+  "ply": 22,
+  "san": "Qc8",
+  "cls": "good",
+  "input": {
+   "fenBefore": "r2qk2r/ppp1bp1p/3p2pB/8/2PP4/N4P2/PP3P1P/R2Q1RK1 b kq - 0 11",
+   "uci": "d8c8",
+   "cls": "good",
+   "inBook": false,
+   "prevCaptureOn": "f3",
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 479
+      },
+      "pv": [
+       "g6g5",
+       "f3f4",
+       "d8d7",
+       "f4g5",
+       "h8g8",
+       "g1h1",
+       "e8c8",
+       "f2f4",
+       "d6d5",
+       "d1f3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 493
+      },
+      "pv": [
+       "d8d7",
+       "g1h1",
+       "g6g5",
+       "f3f4",
+       "e8c8",
+       "f4g5",
+       "d6d5",
+       "c4c5",
+       "e7g5",
+       "h6g5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 530
+      },
+      "pv": [
+       "e7g5",
+       "h6g5",
+       "d8g5",
+       "g1h1",
+       "e8c8",
+       "f1g1",
+       "g5f5",
+       "a3c2",
+       "f5f4"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 566
+      },
+      "pv": [
+       "f1e1",
+       "c8h3",
+       "h6d2",
+       "e8d7",
+       "e1e3",
+       "e7h4",
+       "d1f1",
+       "h3f1",
+       "g1f1",
+       "h4g5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 538
+      },
+      "pv": [
+       "h6d2",
+       "c8h3",
+       "f1e1",
+       "e8d7",
+       "e1e3",
+       "e7h4",
+       "d1e2",
+       "a8e8",
+       "a3b5",
+       "h4g5"
+      ]
+     },
+     {
+      "score": {
+       "cp": 529
+      },
+      "pv": [
+       "h6c1",
+       "c8f5",
+       "f1e1",
+       "e8d7",
+       "a3c2",
+       "a8e8",
+       "d4d5",
+       "e7f6",
+       "e1e3",
+       "f5h3"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 11...Qc8 by Black. The queen goes from d8 to c8. Game phase: middlegame.\nLabel: good. Black's winning chances went from 14.6% to 11.1% (3.6 points lost).\nEvaluation from Black's point of view: -4.8 before the move, -5.7 after it.\nBlack had 22 legal moves.\n\nWhat Qc8 does:\n- No capture, check, fork, pin or direct threat.\n\nWhite's best reply to Qc8: Re1. Line: Qc8 Re1 Qh3 Bd2 Kd7 Re3 Bh4 Qf1 Qxf1+\n- Re1 pins the bishop on e7 to its king (pinned by the rook on e1).\n- Over this line, material stays level for Black.\n\nThe engine's top moves for Black in the position before Qc8:\n1. g5: -4.8, winning chances 14.6%. Line: g5 f4 Qd7 fxg5 Rg8 Kh1 O-O-O f4\n   - Over this line, Black ends up 1 point of material behind compared with the position before the line.\n2. Qd7: -4.9, winning chances 14%. Line: Qd7 Kh1 g5 f4 O-O-O fxg5 d5 c5\n   - Over this line, Black ends up 1 point of material behind compared with the position before the line.\n3. Bg5: -5.3, winning chances 12.4%. Line: Bg5 Bxg5 Qxg5+ Kh1 O-O-O Rg1 Qf5 Nc2\n   - Over this line, material stays level for Black.\nQc8 is not among these."
+ },
+ {
+  "id": 38,
+  "group": "good move",
+  "game": 10,
+  "ply": 15,
+  "san": "Kh5",
+  "cls": "excellent",
+  "input": {
+   "fenBefore": "8/8/1p5k/p1p5/P7/2P5/1P3K2/8 b - - 1 45",
+   "uci": "h6h5",
+   "cls": "excellent",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 844
+      },
+      "pv": [
+       "h6g5",
+       "f2e3",
+       "g5f5",
+       "e3d3",
+       "f5e6",
+       "d3c4",
+       "e6d7",
+       "c4b5",
+       "d7c7",
+       "b5a6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 844
+      },
+      "pv": [
+       "h6g6",
+       "f2e3",
+       "g6f6",
+       "e3d3",
+       "f6e7",
+       "d3c4",
+       "e7f6",
+       "c4b5",
+       "f6f5",
+       "b5b6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 844
+      },
+      "pv": [
+       "c5c4",
+       "f2e3",
+       "h6g5",
+       "e3d4",
+       "g5f6",
+       "d4c4",
+       "f6f5",
+       "c4b5",
+       "f5g4",
+       "b5b6"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 805
+      },
+      "pv": [
+       "f2f3",
+       "h5g5",
+       "f3e4",
+       "g5h4",
+       "e4d5",
+       "h4g3",
+       "d5c6",
+       "b6b5",
+       "c6b5",
+       "g3f2"
+      ]
+     },
+     {
+      "score": {
+       "cp": 805
+      },
+      "pv": [
+       "f2e3",
+       "h5g5",
+       "e3e4",
+       "g5f6",
+       "e4d5",
+       "f6f5",
+       "d5c6",
+       "f5e6",
+       "c6b6",
+       "e6d6"
+      ]
+     },
+     {
+      "score": {
+       "cp": 555
+      },
+      "pv": [
+       "f2e2",
+       "h5g4",
+       "e2d3",
+       "g4f3",
+       "d3c4",
+       "f3e2",
+       "c4b5",
+       "e2d2",
+       "b5b6",
+       "d2c1"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 45...Kh5 by Black. The king goes from h6 to h5. Game phase: endgame.\nLabel: excellent. Black's winning chances went from 4.3% to 4.9%.\nEvaluation from Black's point of view: -8.4 before the move, -8.1 after it.\nBlack had 7 legal moves.\n\nWhat Kh5 does:\n- No capture, check, fork, pin or direct threat.\n\nWhite's best reply to Kh5: Kf3. Line: Kh5 Kf3 Kg5 Ke4 Kh4 Kd5 Kg3 Kc6 b5\n- Over this line, Black ends up 1 point of material behind compared with the position before the line.\n\nThe engine's top moves for Black in the position before Kh5:\n1. Kg5: -8.4, winning chances 4.3%. Line: Kg5 Ke3 Kf5 Kd3 Ke6 Kc4 Kd7 Kb5\n   - Over this line, material stays level for Black.\n2. Kg6: -8.4, winning chances 4.3%. Line: Kg6 Ke3 Kf6 Kd3 Ke7 Kc4 Kf6 Kb5\n   - Over this line, material stays level for Black.\n3. c4: -8.4, winning chances 4.3%. Line: c4 Ke3 Kg5 Kd4 Kf6 Kxc4 Kf5 Kb5\n   - Over this line, Black ends up 1 point of material behind compared with the position before the line.\nKh5 is not among these."
+ },
+ {
+  "id": 39,
+  "group": "good move",
+  "game": 6,
+  "ply": 3,
+  "san": "Bb5+",
+  "cls": "good",
+  "input": {
+   "fenBefore": "rnbqkbnr/ppp1pppp/3p4/8/8/4P3/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+   "uci": "f1b5",
+   "cls": "good",
+   "inBook": false,
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 28
+      },
+      "pv": [
+       "c2c4",
+       "f7f5",
+       "b1c3",
+       "g8f6",
+       "d2d4",
+       "e7e5",
+       "b2b3",
+       "b8a6",
+       "c1b2",
+       "c8d7"
+      ]
+     },
+     {
+      "score": {
+       "cp": 26
+      },
+      "pv": [
+       "d2d4",
+       "g8f6",
+       "c2c4",
+       "b8d7",
+       "b1c3",
+       "e7e5",
+       "g1f3",
+       "g7g6",
+       "f1d3",
+       "f8g7"
+      ]
+     },
+     {
+      "score": {
+       "cp": 17
+      },
+      "pv": [
+       "b1c3",
+       "d6d5",
+       "d2d4",
+       "g8f6",
+       "f1d3",
+       "e7e6",
+       "g1f3",
+       "c7c5",
+       "d4c5",
+       "f8c5"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": -25
+      },
+      "pv": [
+       "c7c6",
+       "b5e2",
+       "e7e5",
+       "b2b3",
+       "d8g5",
+       "g2g3",
+       "h7h5",
+       "g1f3",
+       "g5g6",
+       "c2c4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 2
+      },
+      "pv": [
+       "b8d7",
+       "b5e2",
+       "g7g6",
+       "d2d4",
+       "f8g7",
+       "c2c4",
+       "e7e5",
+       "g1f3",
+       "g8f6",
+       "b1c3"
+      ]
+     },
+     {
+      "score": {
+       "cp": 28
+      },
+      "pv": [
+       "c8d7",
+       "b5e2",
+       "d6d5",
+       "g1f3",
+       "g8f6",
+       "b2b3",
+       "e7e6"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 2.Bb5+ by White. The bishop goes from f1 to b5. Game phase: opening.\nLabel: good. White's winning chances went from 52.6% to 47.7% (4.9 points lost).\nEvaluation from White's point of view: +0.3 before the move, -0.3 after it.\nWhite had 30 legal moves.\n\nWhat Bb5+ does:\n- Bb5+ gives check.\n\nBlack's best reply to Bb5+: c6. Line: Bb5+ c6 Be2 e5 b3 Qg5 g3 h5 Nf3\n- Over this line, material stays level for White.\n\nThe engine's top moves for White in the position before Bb5+:\n1. c4: +0.3, winning chances 52.6%. Line: c4 f5 Nc3 Nf6 d4 e5 b3 Na6\n   - Over this line, material stays level for White.\n2. d4: +0.3, winning chances 52.4%. Line: d4 Nf6 c4 Nbd7 Nc3 e5 Nf3 g6\n   - Over this line, material stays level for White.\n3. Nc3: +0.2, winning chances 51.6%. Line: Nc3 d5 d4 Nf6 Bd3 e6 Nf3 c5\n   - Over this line, material stays level for White.\nBb5+ is not among these."
+ },
+ {
+  "id": 40,
+  "group": "good move",
+  "game": 4,
+  "ply": 17,
+  "san": "Kxf2",
+  "cls": "best",
+  "input": {
+   "fenBefore": "N1bk2nr/p4ppp/p7/4p3/8/3P4/PPP2bPP/R1BQK1NR w KQ - 0 9",
+   "uci": "e1f2",
+   "cls": "best",
+   "inBook": false,
+   "prevCaptureOn": "f2",
+   "before": {
+    "lines": [
+     {
+      "score": {
+       "cp": 1861
+      },
+      "pv": [
+       "e1f2",
+       "c8b7",
+       "a8c7",
+       "d8c7",
+       "g1f3",
+       "f7f6",
+       "h1e1",
+       "g8e7",
+       "d3d4",
+       "e5e4"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1090
+      },
+      "pv": [
+       "e1e2",
+       "f2c5",
+       "d1d2",
+       "c5d6",
+       "d2a5",
+       "d8d7",
+       "g1f3",
+       "g8f6",
+       "a5a4",
+       "d7e7"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1037
+      },
+      "pv": [
+       "e1f1",
+       "f2d4",
+       "a8c7",
+       "d8c7",
+       "g1f3",
+       "c7d8",
+       "f1e1",
+       "f7f6",
+       "f3d4",
+       "e5d4"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "score": {
+       "cp": 1897
+      },
+      "pv": [
+       "g8f6",
+       "a8c7",
+       "f6g4",
+       "f2e1",
+       "d8c7",
+       "g1f3",
+       "c7b8",
+       "d1e2",
+       "b8a8",
+       "c1d2"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1915
+      },
+      "pv": [
+       "h7h5",
+       "a8c7",
+       "d8c7",
+       "g1f3",
+       "f7f6",
+       "h1e1",
+       "c8b7",
+       "d3d4",
+       "e5e4",
+       "f3d2"
+      ]
+     },
+     {
+      "score": {
+       "cp": 1928
+      },
+      "pv": [
+       "g8e7",
+       "g1f3",
+       "f7f6",
+       "h1e1",
+       "c8b7",
+       "a8c7",
+       "d8c7",
+       "d3d4",
+       "e5e4",
+       "f3d2"
+      ]
+     }
+    ]
+   }
+  },
+  "sheet": "Move played: 9.Kxf2 by White. The king goes from e1 to f2. Game phase: middlegame.\nLabel: best. White's winning chances went from 99.9% to 99.9%.\nEvaluation from White's point of view: +18.6 before the move, +19.0 after it.\nWhite had 4 legal moves.\n\nWhat Kxf2 does:\n- Kxf2 takes back, capturing the bishop on f2; White comes out 3 points of material ahead on that square.\n\nBlack's best reply to Kxf2: Nf6. Line: Kxf2 Nf6 Nc7 Ng4+ Ke1 Kxc7 Nf3 Kb8 Qe2\n- Over this line, White ends up 3 points of material behind compared with the position before the line.\n\nThe engine's top moves for White in the position before Kxf2:\n1. Kxf2 (the move played): +18.6, winning chances 99.9%. Line: Kxf2 Bb7 Nc7 Kxc7 Nf3 f6 Re1 Ne7\n   - Over this line, material stays level for White.\n2. Ke2: +10.9, winning chances 98.2%. Line: Ke2 Bc5 Qd2 Bd6 Qa5+ Kd7 Nf3 Nf6\n   - Over this line, material stays level for White.\n3. Kf1: +10.4, winning chances 97.9%. Line: Kf1 Bd4 Nc7 Kxc7 Nf3 Kd8 Ke1 f6\n   - Over this line, White ends up 3 points of material behind compared with the position before the line."
+ }
+]

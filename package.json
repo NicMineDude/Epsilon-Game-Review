@@ -4,12 +4,16 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env server/index.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "admin": "node scripts/admin.mjs",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0"
+    "@anthropic-ai/sdk": "^1.25.0",
+    "oauth4webapi": "^3.8.9"
   },
   "devDependencies": {
+    "miniflare": "^4.20260730.0",
     "wrangler": "^4.177.0"
   }
 }

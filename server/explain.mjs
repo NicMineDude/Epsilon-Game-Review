@@ -4,97 +4,19 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
-import { Chess } from '../public/vendor/chessjs/chess.js';
-import { CLASSES, classifyMove, moveFromFen } from '../public/js/review.js';
-import { collectFacts, factSheet } from '../public/js/facts.js';
+import { factSheet } from '../public/js/facts.js';
+import { InputError, PROMPT_VERSION, SCHEMA, SYSTEM, factsFromInput, promptFor } from './prompt.mjs';
 import { templateExplanation } from '../public/js/template.js';
 import { validateExplanation } from '../public/js/validate.js';
 
 const MODEL = process.env.EXPLAIN_MODEL || 'claude-opus-5-6';
 const EFFORT = process.env.EXPLAIN_EFFORT || 'low';
 const ENABLED = process.env.EXPLAIN_LLM !== 'off';
-const PROMPT_VERSION = 1;
 const CACHE_FILE = path.resolve(process.env.EXPLAIN_CACHE || '.cache/explanations.json');
 // Models that accept the server-side refusal fallback.
 const HAS_FALLBACK = /^claude-(opus-5|sonnet-5-[56]|fable-5-[12])/.test(MODEL);
 
-const SYSTEM = `You write the move explanations in a chess game review tool. The reader is a club player going through their own game, one move at a time, with the board in front of them.
-
-Each request gives you a fact sheet for one move. Everything on it was computed by a chess engine and checked by code. Your job is to turn those facts into a short explanation that teaches.
-
-Use only what the fact sheet says. The reader sees your text beside the engine's lines on a board, so a move, threat, piece placement or evaluation that is not on the sheet would contradict what is in front of them. If the sheet does not say why something works, say less rather than fill the gap. Write moves exactly as the sheet writes them (Nxe5, O-O, exd8=Q+) and mention no move that is not on it.
-
-Write 2 to 4 short sentences in total across "why" and "how_to_improve", in plain language. Name pieces and squares. Talk about what happens on the board, not about the engine or its numbers: "Black simply takes the pawn on e4" rather than "the evaluation drops". Speak to the player as "you" only in how_to_improve; elsewhere say White or Black.
-
-For an inaccuracy, mistake or blunder: say what the move allowed or missed and the concrete consequence, then name the better move and why it works. how_to_improve is one habit, phrased as something to do at the board, that would have caught this particular error.
-
-For a good move: say the specific thing it achieves. If the sheet shows that a natural alternative fails, say what would have gone wrong with it. Leave better_move and how_to_improve null. No praise words.
-
-Fields:
-- headline: one plain clause that states the point, under 12 words, no full stop. Start with the move.
-- why: the explanation.
-- better_move: for a bad move, the first of the engine's top moves, copied exactly. Otherwise null.
-- how_to_improve: for a bad move, the habit. Otherwise null.
-- line: moves to show on the board, copied move for move from the start of one of the lines on the sheet (usually the better line for a bad move, or the played line for a good one), 2 to 6 moves. Null if no line adds anything.
-
-Example of the register, for a different position: "Moving the knight to g5 left the e4 pawn undefended, and Black can simply take it. Re1 defends it and keeps the attack going." with the habit "Before moving a piece, check what it was protecting."`;
-
-const SCHEMA = {
-  type: 'object',
-  additionalProperties: false,
-  required: ['headline', 'why', 'better_move', 'how_to_improve', 'line'],
-  properties: {
-    headline: { type: 'string' },
-    why: { type: 'string' },
-    better_move: { type: ['string', 'null'] },
-    how_to_improve: { type: ['string', 'null'] },
-    line: { anyOf: [{ type: 'array', items: { type: 'string' } }, { type: 'null' }] },
-  },
-};
-
-class InputError extends Error {}
 class ModelOutputError extends Error {}
-
-// ------------------------------------------------------------------ input
-
-const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
-
-function cleanEval(e, name) {
-  if (!e || !Array.isArray(e.lines) || !e.lines.length) throw new InputError(`${name} has no engine lines`);
-  return {
-    lines: e.lines.slice(0, 5).map(l => {
-      const s = l?.score ?? {};
-      const score = Number.isInteger(s.mate) ? (s.mate === 0 ? { mate: 0, winner: s.winner === 'w' ? 'w' : 'b' } : { mate: s.mate })
-        : Number.isFinite(s.cp) ? { cp: Math.round(s.cp) } : null;
-      if (!score) throw new InputError(`${name} has a line without a score`);
-      const pv = Array.isArray(l.pv) ? l.pv.slice(0, 12) : [];
-      if (!pv.every(m => typeof m === 'string' && UCI.test(m))) throw new InputError(`${name} has a malformed move`);
-      return { score, pv };
-    }),
-  };
-}
-
-/** Rebuilds the fact sheet on the server, so only computed text ever reaches the prompt. */
-export function factsFromInput(input) {
-  const { fenBefore, uci, cls } = input ?? {};
-  if (typeof fenBefore !== 'string' || fenBefore.length > 100) throw new InputError('fenBefore is missing');
-  if (typeof uci !== 'string' || !UCI.test(uci)) throw new InputError('uci is missing');
-  if (!Object.hasOwn(CLASSES, cls)) throw new InputError('unknown label');
-  let move;
-  try {
-    new Chess(fenBefore);
-    move = moveFromFen(fenBefore, uci);
-  } catch {
-    throw new InputError('that move is not legal in that position');
-  }
-  const before = cleanEval(input.before, 'before'), after = cleanEval(input.after, 'after');
-  try { moveFromFen(fenBefore, before.lines[0].pv[0] ?? ''); } catch { throw new InputError('the engine line does not fit the position'); }
-  const inBook = input.inBook === true;
-  const opening = typeof input.opening === 'string' ? input.opening.replace(/[^\p{L}\p{N} :',.\-]/gu, '').slice(0, 80) : '';
-  const result = { ...classifyMove({ move, before, after, inBook }), cls };
-  const prevCaptureOn = /^[a-h][1-8]$/.test(input.prevCaptureOn) ? input.prevCaptureOn : null;
-  return collectFacts({ move, result, before, after, inBook, opening, prevCaptureOn });
-}
 
 // ------------------------------------------------------------------ cache
 
@@ -127,8 +49,7 @@ let lastState = ENABLED ? 'untested' : 'off';
 
 async function askModel(facts, rejected) {
   client ??= new Anthropic({ timeout: 60_000 });
-  let content = `Fact sheet:\n\n${factSheet(facts)}`;
-  if (rejected) content += `\n\nAn earlier answer was rejected by the checker for these reasons:\n${rejected.map(e => `- ${e}`).join('\n')}\nWrite it again so that every move, square and number comes from the fact sheet.`;
+  const content = promptFor(factSheet(facts), rejected);
   const response = await client.beta.messages.create({
     model: MODEL,
     max_tokens: 16000,
@@ -213,4 +134,4 @@ export async function explain(input) {
 }
 
 export const status = () => ({ model: MODEL, state: lastState });
-export { InputError };
+export { InputError, factsFromInput };

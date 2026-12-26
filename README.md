@@ -23,6 +23,47 @@ Security headers are in [public/_headers](public/_headers) and the Cloudflare se
 npx wrangler deploy
 ```
 
+## Accounts and written explanations on the hosted site
+
+The hosted site has a small API (a Cloudflare Worker in `worker/`) for Google sign-in and for
+written explanations. Signed-out visitors and free accounts never reach Claude; they get the
+built-in wording. Accounts the owner marks as special get written explanations, within limits.
+
+- `worker/config.mjs` holds every limit: the model, quotas, the monthly budget and rate limits.
+- `migrations/` is the D1 schema. `public/_headers` is the security policy for the pages.
+- Secrets are Worker secrets (`npx wrangler secret put NAME`); the list is in `wrangler.jsonc`.
+  None of them belongs in this repository.
+
+Owner commands (they use your Cloudflare login):
+
+```bash
+npm run admin -- grant someone@example.com
+```
+
+```bash
+npm run admin -- status
+```
+
+```bash
+npm run admin -- claude off
+```
+
+`revoke`, `list` and `claude on` work the same way. Add `--local` to act on the development database.
+
+To run it locally, copy `.dev.vars.example` to `.dev.vars`, then:
+
+```bash
+npx wrangler d1 migrations apply epsilon --local
+```
+
+```bash
+npx wrangler dev --local-upstream localhost:8787 --upstream-protocol http
+```
+
+`npm test` runs the unit tests and the Worker's security tests. The Worker tests run the real
+bundle in Cloudflare's local runtime with a real D1 database, and stand in for Google,
+Turnstile, Anthropic and Mailgun, so they need no accounts and spend nothing.
+
 ## Written explanations (local only, optional)
 
 Without any setup, explanations are assembled from the engine's facts by a template. To have Claude write
