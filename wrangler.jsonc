@@ -5,8 +5,8 @@
   "main": "worker/index.mjs",
   // Static files are served without running the Worker. Only /api/ requests reach it.
   "assets": { "directory": "./public/", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
-  "d1_databases": [{ "binding": "DB", "database_name": "epsilon", "database_id": "REPLACE_AFTER_CREATING", "migrations_dir": "migrations" }],
-  "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_AFTER_CREATING" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "epsilon", "database_id": "3e05317b-f524-4d3f-80d9-dfdee875f1ad", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "CACHE", "id": "30a5a6c9c8a44e92a2006571af269f7c" }],
   "vars": {
     "APP_ORIGIN": "https://chess.mlbakery.ca",
     // Set to anything but "on" and deploy to switch every Claude call off. The admin script does it without a deploy.
@@ -16,6 +16,7 @@
   // Secrets, set with `npx wrangler secret put NAME` and never written in this file:
   // GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, TURNSTILE_SITE_KEY, TURNSTILE_SECRET,
   // ANTHROPIC_KEY_SPECIAL, ANTHROPIC_KEY_PAID, MAILGUN_API_KEY, ALERT_EMAIL
-  "observability": { "enabled": true },
+  // Our own log lines only. Per-request logs are off, so sign-in addresses with one-time codes are not stored.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "routes": [{ "pattern": "chess.mlbakery.ca", "custom_domain": true }]
 }

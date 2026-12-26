@@ -29,19 +29,27 @@ export const LIMITS = {
   sessionDays: 30,
 };
 
-// US dollars per million tokens. A model missing here cannot be used.
+// US dollars per million tokens. A model missing here is charged at the dearest price below.
 export const PRICES = {
   'claude-opus-5-6': { input: 4, output: 20 },
   'claude-opus-5-5': { input: 4, output: 20 },
+  // Not chosen here, but a declined request can be re-run on an older model by the API's fallback.
+  'claude-opus-5': { input: 5, output: 25 },
+  'claude-opus-4-8': { input: 5, output: 25 },
   'claude-sonnet-5-6': { input: 2, output: 10 },
   'claude-sonnet-5-5': { input: 2, output: 10 },
   'claude-sonnet-5': { input: 2, output: 10 },
   'claude-haiku-5-5': { input: 0.1, output: 0.5 },
 };
 
+/** The dearest prices in the table: used to reserve, and to price a model that is not listed. */
+export const DEAREST = {
+  input: Math.max(...Object.values(PRICES).map(p => p.input)),
+  output: Math.max(...Object.values(PRICES).map(p => p.output)),
+};
+
 /** Cost of one response in millionths of a dollar, rounded up. */
 export function costMicro(model, inputTokens, outputTokens) {
-  const p = PRICES[model];
-  if (!p) throw new Error('no price for model');
+  const p = Object.hasOwn(PRICES, model) ? PRICES[model] : DEAREST;
   return Math.ceil(inputTokens * p.input + outputTokens * p.output);
 }

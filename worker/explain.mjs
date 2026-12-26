@@ -4,7 +4,7 @@ import { factSheet } from '../public/js/facts.js';
 import { templateExplanation } from '../public/js/template.js';
 import { validateExplanation } from '../public/js/validate.js';
 import { InputError, PROMPT_VERSION, SCHEMA, SYSTEM, factsFromInput, promptFor } from '../server/prompt.mjs';
-import { LIMITS, PRICES, costMicro } from './config.mjs';
+import { LIMITS, costMicro } from './config.mjs';
 import { HttpError, clientIp, json, readJson, requireSameOrigin, sha256Hex } from './http.mjs';
 import { claudeEnabled, ipKey, rateLimit, release, reserve, settle, usage } from './limits.mjs';
 import { warnIfDue } from './notify.mjs';
@@ -18,7 +18,8 @@ const FIXED_INPUT_BYTES = bytes(SYSTEM) + bytes(JSON.stringify(SCHEMA)) + 2000;
 
 /** The most one call could cost: every attempt at full length, at the dearest price it could run at. */
 function maxCostFor(sheet) {
-  const perAttempt = costMicro(LIMITS.model, FIXED_INPUT_BYTES + bytes(sheet), LIMITS.maxOutputTokens);
+  // A fallback model can cost more than the chosen one, so reserve at the dearest price.
+  const perAttempt = costMicro('dearest', FIXED_INPUT_BYTES + bytes(sheet), LIMITS.maxOutputTokens);
   return perAttempt * LIMITS.maxAttempts;
 }
 
@@ -34,8 +35,8 @@ async function ask(client, sheet, rejected) {
   });
   // A reply without a usage count cannot be priced, so it is handled as a call with no answer.
   if (!Number.isInteger(response?.usage?.input_tokens) || !Number.isInteger(response.usage.output_tokens)) throw new Error('unreadable reply');
-  const model = Object.hasOwn(PRICES, response.model) ? response.model : LIMITS.model;
-  const cost = costMicro(model, response.usage.input_tokens, response.usage.output_tokens);
+  // A model that is not in the price table is charged at the dearest price, never the cheapest.
+  const cost = costMicro(response.model, response.usage.input_tokens, response.usage.output_tokens);
   let value = null;
   if (response.stop_reason === 'end_turn') {
     try { value = JSON.parse(response.content.findLast(b => b.type === 'text')?.text); } catch { /* treated as no answer */ }

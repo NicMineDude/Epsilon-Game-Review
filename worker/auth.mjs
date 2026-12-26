@@ -1,7 +1,7 @@
 // Google sign-in: the authorization code flow with PKCE, state and nonce, through oauth4webapi.
 import * as oauth from 'oauth4webapi';
 import { LIMITS } from './config.mjs';
-import { HttpError, clientIp, cookies, json, randomToken, readJson, redirect, requireSameOrigin, setCookie } from './http.mjs';
+import { HttpError, clientIp, cookies, json, randomToken, readJson, redirect, requireSameOrigin, sameText, setCookie } from './http.mjs';
 import { ipKey, rateLimit } from './limits.mjs';
 import { clearSessionCookie, createSession, endSession, requireSession } from './session.mjs';
 
@@ -14,6 +14,13 @@ const GOOGLE = {
 const FLOW_COOKIE = '__Host-signin';
 const redirectUri = env => `${env.APP_ORIGIN}/api/auth/callback`;
 export const signInConfigured = env => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.TURNSTILE_SECRET && env.TURNSTILE_SITE_KEY);
+
+// The sign-in cookie is signed, so a callback only works for a sign-in that started here, after the challenge.
+async function flowSignature(env, value) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(`epsilon-signin-flow:${env.GOOGLE_CLIENT_SECRET}`), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(value)));
+  return [...mac].map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
 async function passedTurnstile(env, token, ip) {
   if (typeof token !== 'string' || !token || token.length > 2048) return false;
@@ -48,7 +55,8 @@ export async function startSignIn(request, env, ctx) {
     code_challenge_method: 'S256',
   }).toString();
   // Lax, not Strict: the browser must send this back when Google redirects to the callback.
-  return json({ url: url.href }, 200, [setCookie(FLOW_COOKIE, `${state}.${nonce}.${verifier}`, { maxAge: 600, sameSite: 'Lax' })]);
+  const flow = `${state}.${nonce}.${verifier}`;
+  return json({ url: url.href }, 200, [setCookie(FLOW_COOKIE, `${flow}.${await flowSignature(env, flow)}`, { maxAge: 600, sameSite: 'Lax' })]);
 }
 
 /** Step 2: Google sends the browser back here with a one-time code. */
@@ -57,8 +65,9 @@ export async function finishSignIn(request, env, ctx) {
   const fail = () => redirect(`${env.APP_ORIGIN}/?signin=failed`, [clearFlow]);
   if (!signInConfigured(env)) return fail();
   await rateLimit(env, ctx, `signin:${await ipKey(clientIp(request))}`, LIMITS.rate.signInPerIp);
-  const [state, nonce, verifier] = (cookies(request)[FLOW_COOKIE] ?? '').split('.');
-  if (!state || !nonce || !verifier) return fail();
+  const [state, nonce, verifier, signature] = (cookies(request)[FLOW_COOKIE] ?? '').split('.');
+  if (!state || !nonce || !verifier || !signature) return fail();
+  if (!sameText(signature, await flowSignature(env, `${state}.${nonce}.${verifier}`))) return fail();
 
   let claims;
   try {
@@ -80,7 +89,8 @@ export async function finishSignIn(request, env, ctx) {
   await env.DB.prepare(
     'INSERT INTO users (id, google_sub, email, created_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (google_sub) DO UPDATE SET email = excluded.email',
   ).bind(crypto.randomUUID(), claims.sub, email, Date.now()).run();
-  await env.DB.prepare("UPDATE users SET tier = 'special' WHERE google_sub = ?1 AND tier = 'free' AND EXISTS (SELECT 1 FROM grants WHERE email = ?2)").bind(claims.sub, email).run();
+  // Special status follows the owner's list for the address the account has now, in both directions.
+  await env.DB.prepare("UPDATE users SET tier = CASE WHEN EXISTS (SELECT 1 FROM grants WHERE email = ?2) THEN 'special' ELSE 'free' END WHERE google_sub = ?1 AND tier IN ('free', 'special')").bind(claims.sub, email).run();
   const user = await env.DB.prepare('SELECT id FROM users WHERE google_sub = ?1').bind(claims.sub).first();
   return redirect(`${env.APP_ORIGIN}/`, [clearFlow, await createSession(env, user.id)]);
 }

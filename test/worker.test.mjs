@@ -51,6 +51,16 @@ test('sign-in uses PKCE, state and nonce, and sets a locked-down session cookie'
   assert.equal(await count(`SELECT COUNT(*) AS n FROM sessions WHERE token_hash = '${token}'`), 0);
 });
 
+test('special status is dropped at sign-in when the address is no longer on the list', async () => {
+  await t.db.prepare("INSERT INTO grants (email, created_at) VALUES ('renamed-old@example.test', 1)").run();
+  let who = await t.signIn('sub-renamed', 'renamed-old@example.test');
+  assert.equal((await t.call('GET', '/api/me', { as: who })).data.tier, 'special');
+  // The Google account's address changes, and the owner revokes the old one: no user row matches it.
+  who = await t.signIn('sub-renamed', 'renamed-new@example.test');
+  assert.equal((await t.call('GET', '/api/me', { as: who })).data.tier, 'free');
+  await t.db.prepare("DELETE FROM grants WHERE email = 'renamed-old@example.test'").run();
+});
+
 test('sign-in is refused when any check fails', async () => {
   const refused = async (label, opts, setup) => {
     setup?.();
@@ -61,6 +71,10 @@ test('sign-in is refused when any check fails', async () => {
   };
   await refused('state', { tamper: ({ query }) => ({ query: query.replace(/state=[^&]+/, 'state=someone-elses') }) });
   await refused('no-cookie', { tamper: () => ({ cookie: '' }) });
+  // A sign-in that never went through the challenge: a cookie made up by the visitor, with or without a signature.
+  await refused('made-up-cookie', { tamper: ({ url }) => ({ cookie: `__Host-signin=${url.searchParams.get('state')}.${url.searchParams.get('nonce')}.madeupverifier.${'0'.repeat(64)}` }) });
+  await refused('unsigned-cookie', { tamper: ({ cookie }) => ({ cookie: cookie.split('.').slice(0, 3).join('.') }) });
+  await refused('changed-cookie', { tamper: ({ cookie }) => ({ cookie: cookie.replace(/\.([^.]+)\.([^.]+)$/, '.changed$1.$2') }) });
   await refused('nonce', { patchClaims: { nonce: 'replayed' } });
   await refused('audience', { patchClaims: { aud: 'another-app' } });
   await refused('issuer', { patchClaims: { iss: 'https://evil.example' } });
@@ -81,9 +95,11 @@ test('an account is found by Google ID, not by email', async () => {
   await t.db.prepare("INSERT INTO grants (email, created_at) VALUES ('owner@example.test', 0)").run();
   const first = await t.signIn('sub-owner', 'owner@example.test');
   assert.equal((await t.call('GET', '/api/me', { as: first })).data.tier, 'special');
-  // The same person after changing their Google address keeps the account.
+  // The same person after changing their Google address keeps the account, not a second one.
+  // Special status goes with the address on the owner's list, so it waits for a grant of the new one.
   const moved = await t.signIn('sub-owner', 'renamed@example.test');
-  assert.equal((await t.call('GET', '/api/me', { as: moved })).data.tier, 'special');
+  const me = (await t.call('GET', '/api/me', { as: moved })).data;
+  assert.deepEqual([me.email, me.tier], ['renamed@example.test', 'free']);
   assert.equal(await count("SELECT COUNT(*) AS n FROM users WHERE google_sub = 'sub-owner'"), 1);
 });
 

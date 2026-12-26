@@ -36,6 +36,9 @@ switch (command) {
     const e = email(value);
     sql(`DELETE FROM grants WHERE email = '${e}'; UPDATE users SET tier = 'free' WHERE email = '${e}' AND tier = 'special';`);
     console.log(`${e} no longer has special status.`);
+    // An account whose Google address has changed is not matched by email; it loses the status at its next sign-in.
+    const left = sql("SELECT email FROM users WHERE tier = 'special' AND email NOT IN (SELECT email FROM grants)");
+    if (left.length) console.log(`Still special without being on the list: ${left.map(r => r.email).join(', ')}. Run revoke on each.`);
     break;
   }
   case 'list': {
