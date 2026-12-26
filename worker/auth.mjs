@@ -2,7 +2,7 @@
 import * as oauth from 'oauth4webapi';
 import { LIMITS } from './config.mjs';
 import { HttpError, clientIp, cookies, json, randomToken, readJson, redirect, requireSameOrigin, sameText, setCookie } from './http.mjs';
-import { billingConfigured, cancelNow } from './billing.mjs';
+import { billingConfigured, cancelAllFor } from './billing.mjs';
 import { ipKey, rateLimit } from './limits.mjs';
 import { clearSessionCookie, createSession, endSession, requireSession } from './session.mjs';
 
@@ -108,9 +108,10 @@ export async function deleteAccount(request, env) {
   const { user } = await requireSession(env, request);
   // A subscription must not go on charging someone who no longer has an account. If Stripe cannot
   // be told to stop, the account stays, and the person is told to try again.
-  if (user.subscriptionId && user.subStatus !== 'canceled') {
+  // Every subscription the customer has is ended, including one bought moments ago in another tab.
+  if (user.customerId) {
     if (!billingConfigured(env)) throw new HttpError(503, 'cancel_failed');
-    try { await cancelNow(env, user.subscriptionId); } catch { throw new HttpError(502, 'cancel_failed'); }
+    try { await cancelAllFor(env, user.customerId); } catch { throw new HttpError(502, 'cancel_failed'); }
   }
   await env.DB.batch([
     env.DB.prepare('UPDATE calls SET user_id = NULL WHERE user_id = ?1').bind(user.id),

@@ -16,7 +16,7 @@ async function me(request, env, ctx) {
   return json({
     ...base, signedIn: true, email: user.email, tier: user.tier, csrf: session.csrf,
     billing: {
-      available: await billingOpenTo(env, user), testMode: env.STRIPE_MODE !== 'live',
+      available: await billingOpenTo(env, user, request), testMode: env.STRIPE_MODE !== 'live',
       price: LIMITS.plan.priceLabel, perPeriod: LIMITS.quota.paid.month, perDay: LIMITS.quota.paid.day,
     },
     subscription: user.subStatus && billingConfigured(env)

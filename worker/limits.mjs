@@ -1,6 +1,6 @@
 // Rate limits, quotas and budgets. Everything is counted in D1, where one statement is atomic.
 import { LIMITS } from './config.mjs';
-import { HttpError, sha256Hex } from './http.mjs';
+import { HttpError, liveMode, sha256Hex } from './http.mjs';
 
 export const dayOf = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
 export const monthOf = (now = Date.now()) => new Date(now).toISOString().slice(0, 7);
@@ -25,9 +25,13 @@ export async function claudeEnabled(env) {
   return row?.value === 'on';
 }
 
-/** When this person's current allowance began: the billing period for a subscriber, else the calendar month. */
+/**
+ * When this person's current allowance began. For a subscriber that is the moment their latest
+ * payment arrived, so a new allowance starts only once a renewal has actually been paid.
+ * For everyone else it is the start of the calendar month.
+ */
 export const periodStart = (user, now = Date.now()) =>
-  user.tier === 'paid' && Number.isInteger(user.periodStart) ? user.periodStart : Date.parse(`${monthOf(now)}-01T00:00:00Z`);
+  user.tier === 'paid' ? (Number.isInteger(user.paidAt) ? user.paidAt : 0) : Date.parse(`${monthOf(now)}-01T00:00:00Z`);
 
 export async function usage(env, user, now = Date.now()) {
   const q = LIMITS.quota[user.tier];
@@ -48,9 +52,11 @@ export async function usage(env, user, now = Date.now()) {
 export async function reserve(env, user, maxCostMicro, now = Date.now()) {
   const pool = user.tier, q = LIMITS.quota[pool], cap = LIMITS.budgetMicro[pool];
   const budget = pool === 'paid'
-    ? "(SELECT COALESCE(SUM(cost_micro), 0) FROM calls WHERE pool = 'paid') + ?6 <= (SELECT COALESCE(SUM(funded_micro), 0) FROM payments WHERE refunded = 0) + ?10"
+    ? "(SELECT COALESCE(SUM(cost_micro), 0) FROM calls WHERE pool = 'paid') + ?6 <= (SELECT COALESCE(SUM(funded_micro), 0) FROM payments WHERE refunded = 0 AND livemode = ?12) + ?10"
     : '(SELECT COALESCE(SUM(cost_micro), 0) FROM calls WHERE pool = ?3 AND month = ?5) + ?6 <= ?10';
   if (!q || !Number.isInteger(maxCostMicro) || maxCostMicro <= 0) return { refused: 'tier' };
+  // A subscriber with no payment on record has nothing to spend, whatever Stripe says about their status.
+  if (pool === 'paid' && !Number.isInteger(user.paidAt)) return { refused: 'budget' };
   const id = crypto.randomUUID(), day = dayOf(now), month = monthOf(now);
   const res = await env.DB.prepare(`
     INSERT INTO calls (id, user_id, pool, day, month, cost_micro, state, created_at)
@@ -59,7 +65,7 @@ export async function reserve(env, user, maxCostMicro, now = Date.now()) {
       AND (SELECT COUNT(*) FROM calls WHERE user_id = ?2 AND created_at >= ?11) < ?9
       AND ${budget}
       AND (SELECT tier FROM users WHERE id = ?2) = ?3
-  `).bind(id, user.id, pool, day, month, maxCostMicro, now, q.day, q.month, pool === 'paid' ? 0 : cap, periodStart(user, now)).run();
+  `).bind(id, user.id, pool, day, month, maxCostMicro, now, q.day, q.month, pool === 'paid' ? 0 : cap, periodStart(user, now), ...(pool === 'paid' ? [liveMode(env) ? 1 : 0] : [])).run();
   if (res.meta.changes === 1) return { id, pool, month };
   const u = await usage(env, user, now);
   if (u.dayUsed >= u.dayLimit) return { refused: 'quota_day' };

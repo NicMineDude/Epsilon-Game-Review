@@ -78,4 +78,7 @@ export function sameText(a, b) {
   return diff === 0;
 }
 
+/** Whether payments are real. Anything recorded in the other mode is ignored. */
+export const liveMode = env => env.STRIPE_MODE === 'live';
+
 export const clientIp = request => request.headers.get('cf-connecting-ip') ?? 'unknown';

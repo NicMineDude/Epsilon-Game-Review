@@ -27,7 +27,7 @@ before(async () => { t = await start(); });
 after(async () => { await t?.stop(); });
 beforeEach(async () => {
   Object.assign(t.world, { turnstileOk: true, forgeSignature: false, anthropic: () => t.world.answer(GOOD) });
-  t.world.anthropicCalls.length = 0; t.world.mail.length = 0; t.world.stripeCalls.length = 0; t.world.stripeDown = false;
+  t.world.anthropicCalls.length = 0; t.world.mail.length = 0; t.world.stripeCalls.length = 0; t.world.stripeDown = false; t.world.alreadyCancelled = false;
   await t.db.batch([t.db.prepare('DELETE FROM calls'), t.db.prepare('DELETE FROM rate'), t.db.prepare('DELETE FROM notices'), t.db.prepare("UPDATE settings SET value = 'on' WHERE key = 'claude'")]);
   for (const k of (await (await t.mf.getKVNamespace('CACHE')).list()).keys) await (await t.mf.getKVNamespace('CACHE')).delete(k.name);
 });
@@ -411,8 +411,14 @@ test('checkout is started on Stripe for a signed-in free account, and grants not
   assert.match(res.data.url, /^https:\/\/checkout\.stripe\.com\//);
   const sent = t.world.stripeCalls.at(-1);
   assert.equal(sent.key, `Bearer ${SECRETS.STRIPE_SECRET_KEY}`);
-  assert.deepEqual([sent.form.mode, sent.form['line_items[0][price]'], sent.form.client_reference_id, sent.form['subscription_data[metadata][user_id]'], sent.form.customer_email],
-    ['subscription', 'price_test_plan', who.id, who.id, who.email]);
+  assert.deepEqual([sent.form.mode, sent.form['line_items[0][price]'], sent.form.client_reference_id, sent.form['subscription_data[metadata][user_id]'], sent.form.customer, sent.form['payment_method_types[0]']],
+    ['subscription', 'price_test_plan', who.id, who.id, who.cus, 'card']);
+  // The Stripe customer is made once per account, so a second checkout reuses it.
+  const made = t.world.stripeCalls.filter(c => c.path === '/v1/customers');
+  assert.deepEqual([made.length, made[0].form.email, made[0].idem], [1, who.email, `customer-${who.id}`]);
+  await t.call('POST', '/api/billing/checkout', { as: who });
+  assert.equal(t.world.stripeCalls.filter(c => c.path === '/v1/customers').length, 1);
+  assert.equal(t.world.stripeCalls.at(-1).form.customer, who.cus);
   assert.equal(sent.form.success_url, `${ORIGIN}/?checkout=done`);
   // No card field exists on any route, and returning from Stripe changes nothing.
   assert.equal((await t.call('GET', '/?checkout=done', { as: who })).status, 404);
@@ -423,6 +429,10 @@ test('checkout is started on Stripe for a signed-in free account, and grants not
   const stranger = await person('free');
   assert.equal((await t.call('GET', '/api/me', { as: stranger })).data.billing.available, false);
   assert.equal((await t.call('POST', '/api/billing/checkout', { as: stranger })).status, 503);
+  // Subscriptions are sold in Canada only.
+  assert.equal((await t.call('GET', '/api/me', { as: who, country: 'FR' })).data.billing.available, false);
+  assert.equal((await t.call('POST', '/api/billing/checkout', { as: who, country: 'FR' })).status, 503);
+  assert.equal((await t.call('GET', '/api/me', { as: who })).data.billing.available, true);
   // Someone who already has written explanations is not sold them again.
   const special = await person();
   await t.db.prepare('INSERT INTO testers (email) VALUES (?1)').bind(special.email).run();
@@ -504,6 +514,7 @@ test('a failed event is retried, not lost', async () => {
   t.world.stripeDown = false;
   assert.equal((await t.stripeEvent('checkout.session.completed', { client_reference_id: who.id, customer: who.cus }, { id: 'evt_retry' })).data.duplicate, undefined);
   assert.equal(await tierOf(who), 'paid');
+  assert.equal((await t.stripeEvent('checkout.session.completed', { client_reference_id: who.id, customer: who.cus }, { id: 'evt_retry' })).data.duplicate, true);
 });
 
 test('renewal, failed payment, cancellation, refund and dispute each do the right thing', async () => {
@@ -513,10 +524,12 @@ test('renewal, failed payment, cancellation, refund and dispute each do the righ
   await filler(who.id, 'paid', 1, 70);
   await t.db.prepare("UPDATE calls SET day = '2000-01-01' WHERE user_id = ?1").bind(who.id).run();
   assert.equal((await explain(who, fresh())).data.reason, 'quota_month');
+  // Stripe moves to the next period before the renewal is paid. That alone gives nothing new.
   const next = Math.floor(Date.now() / 1000);
   await new Promise(r => setTimeout(r, 1100));
   t.setSub(who.cus, { current_period_start: next + 1, current_period_end: next + 30 * 86400, metadata: { user_id: who.id } });
-  await t.db.prepare("UPDATE calls SET day = '2000-01-01' WHERE user_id = ?1").bind(who.id).run();
+  await t.stripeEvent('customer.subscription.updated', { customer: who.cus });
+  assert.equal((await explain(who, fresh())).data.reason, 'quota_month', 'no new allowance until the renewal is paid');
   await t.stripeEvent('invoice.paid', { id: `in_${who.cus}_2`, customer: who.cus, amount_paid: 299 });
   await new Promise(r => setTimeout(r, 1100));
   assert.equal((await explain(who, fresh())).data.source, 'llm', 'the renewal starts a new allowance');
@@ -540,12 +553,24 @@ test('renewal, failed payment, cancellation, refund and dispute each do the righ
 
   // A full refund takes back the access, that invoice's funding, and stops further billing.
   const funded = await count('SELECT COUNT(*) AS n FROM payments WHERE refunded = 0');
-  await t.stripeEvent('charge.refunded', { customer: who.cus, refunded: false });
+  await t.stripeEvent('charge.refunded', { id: 'ch_1', customer: who.cus, refunded: false });
   assert.equal(await tierOf(who), 'paid', 'a partial refund changes nothing');
-  await t.stripeEvent('charge.refunded', { customer: who.cus, refunded: true });
+  await t.stripeEvent('charge.refunded', { id: 'ch_1', customer: who.cus, refunded: true });
   assert.equal(await tierOf(who), 'free');
   assert.equal(await count('SELECT COUNT(*) AS n FROM payments WHERE refunded = 0'), funded - 1);
   assert.ok(t.world.stripeCalls.some(c => c.method === 'DELETE' && c.path.startsWith('/v1/subscriptions/')));
+  // The same charge reported again, then disputed as well, takes back nothing more.
+  await t.stripeEvent('charge.refunded', { id: 'ch_1', customer: who.cus, refunded: true });
+  t.world.charges.set('ch_1', { customer: who.cus });
+  await t.stripeEvent('charge.dispute.created', { charge: 'ch_1' });
+  assert.equal(await count('SELECT COUNT(*) AS n FROM payments WHERE refunded = 0'), funded - 1);
+  // A refund for a subscription Stripe has already cancelled is still handled.
+  const gone = await buyer();
+  await subscribe(gone);
+  t.world.alreadyCancelled = true;
+  assert.equal((await t.stripeEvent('charge.refunded', { id: 'ch_gone', customer: gone.cus, refunded: true })).status, 200);
+  t.world.alreadyCancelled = false;
+  assert.equal(await count(`SELECT COUNT(*) AS n FROM payments WHERE customer_id = '${gone.cus}' AND refunded = 0`), 0);
 
   // A dispute does the same, found through the charge.
   const other = await buyer();
@@ -583,6 +608,41 @@ test('the paid pool can only spend what paid invoices have funded', async () => 
   assert.equal(t.world.anthropicCalls.length, 2);
   assert.equal(results.filter(r => r.data.reason === 'budget').length, 18);
   await t.db.prepare('DELETE FROM payments').run(); await t.db.prepare("DELETE FROM calls WHERE pool = 'paid'").run();
+});
+
+test('a second subscription on one account is cancelled, and one with no account stops billing', async () => {
+  const who = await buyer();
+  await subscribe(who);
+  // Two checkouts were opened at once and both were paid.
+  const first = t.world.subs.get(who.cus)[0];
+  const second = { ...first, id: 'sub_second' };
+  t.world.subs.set(who.cus, [second, first]);
+  await t.stripeEvent('customer.subscription.created', { customer: who.cus });
+  assert.deepEqual(t.world.subs.get(who.cus).map(s => s.status).sort(), ['active', 'canceled']);
+  assert.equal(await tierOf(who), 'paid');
+
+  // A checkout finished after its account was deleted.
+  t.setSub('cus_orphan', { metadata: { user_id: 'no-such-account' } });
+  await t.stripeEvent('customer.subscription.created', { customer: 'cus_orphan' });
+  assert.equal(t.world.subs.get('cus_orphan')[0].status, 'canceled');
+  // A subscription this site did not start is left alone.
+  t.setSub('cus_elsewhere', { metadata: {} });
+  await t.stripeEvent('customer.subscription.created', { customer: 'cus_elsewhere' });
+  assert.equal(t.world.subs.get('cus_elsewhere')[0].status, 'active');
+  await t.db.prepare('DELETE FROM payments').run();
+});
+
+test('payments and subscriptions from the other payment mode count for nothing', async () => {
+  const who = await buyer();
+  await subscribe(who, { pay: false });
+  // A payment recorded in live mode funds nothing while the site is in test mode, and the reverse.
+  await t.db.prepare("INSERT INTO payments (invoice_id, customer_id, funded_micro, paid_at, livemode) VALUES ('in_other_mode', ?1, 1000000, ?2, 1)").bind(who.cus, Date.now()).run();
+  assert.equal((await explain(who, fresh())).data.reason, 'budget');
+  await t.db.prepare('UPDATE users SET sub_live = 1 WHERE id = ?1').bind(who.id).run();
+  const me = (await t.call('GET', '/api/me', { as: who })).data;
+  assert.deepEqual([me.tier, me.subscription], ['free', null]);
+  assert.equal((await explain(who, fresh())).status, 403);
+  await t.db.prepare('DELETE FROM payments').run();
 });
 
 test('deleting an account cancels its subscription first', async () => {

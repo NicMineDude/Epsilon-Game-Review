@@ -19,7 +19,7 @@ export const LIMITS = {
   },
   // The paid plan. Each paid invoice funds this much Claude spending for the paid pool,
   // in millionths of a US dollar. The paid pool can never spend more than invoices have funded.
-  plan: { priceLabel: '2.99 CAD a month', fundedMicroPerPayment: 1_000_000 },
+  plan: { priceLabel: '2.99 CAD a month', fundedMicroPerPayment: 1_000_000, country: 'CA' },
   // Monthly spending ceiling for the special pool, in millionths of a US dollar.
   // The paid pool has no fixed ceiling here: it is limited by paid invoices (see plan above).
   budgetMicro: { special: 50_000_000, paid: 0 },

@@ -74,14 +74,16 @@ export async function start() {
     if (url.host === 'api.mailgun.net') { world.mail.push(Object.fromEntries(new URLSearchParams(await request.text()))); return Response.json({ id: '1' }); }
     if (url.host === 'api.stripe.com') {
       const form = Object.fromEntries(new URLSearchParams(request.method === 'POST' ? await request.text() : ''));
-      world.stripeCalls.push({ method: request.method, path: url.pathname + url.search, form, key: request.headers.get('authorization') });
+      world.stripeCalls.push({ method: request.method, path: url.pathname + url.search, form, key: request.headers.get('authorization'), idem: request.headers.get('idempotency-key') });
       if (world.stripeDown) return Response.json({ error: { message: 'down' } }, { status: 500 });
       const path = url.pathname.replace('/v1', '');
+      if (path === '/customers') return Response.json({ id: `cus_${(form['metadata[user_id]'] ?? 'x').replaceAll('-', '').slice(0, 14)}` });
       if (path === '/checkout/sessions') return Response.json({ id: 'cs_test_1', url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
       if (path === '/billing_portal/sessions') return Response.json({ url: 'https://billing.stripe.com/p/session/test_1' });
       if (path === '/subscriptions' && request.method === 'GET') return Response.json({ data: world.subs.get(url.searchParams.get('customer')) ?? [] });
       if (path.startsWith('/subscriptions/') && request.method === 'DELETE') {
         for (const list of world.subs.values()) for (const s of list) if (s.id === path.split('/')[2]) s.status = 'canceled';
+        if (world.alreadyCancelled) return Response.json({ error: { message: 'No such subscription' } }, { status: 404 });
         return Response.json({ id: path.split('/')[2], status: 'canceled' });
       }
       if (path.startsWith('/charges/')) return Response.json(world.charges.get(path.split('/')[2]) ?? {});
@@ -106,12 +108,12 @@ export async function start() {
   for (const statement of schema.split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(statement).run();
 
   /** One request to the Worker. `as` is what signIn() returned. */
-  async function call(method, path, { as, body, headers = {}, origin = ORIGIN, csrf } = {}) {
+  async function call(method, path, { as, body, headers = {}, origin = ORIGIN, csrf, country = 'CA' } = {}) {
     const h = { ...headers };
     if (method !== 'GET' && origin) h.origin = origin;
     if (as) { h.cookie = as.cookie; if (method !== 'GET') h['x-csrf-token'] = csrf ?? as.csrf; }
     if (body !== undefined) { h['content-type'] ??= 'application/json'; }
-    const res = await mf.dispatchFetch(`${ORIGIN}${path}`, { method, headers: h, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body), redirect: 'manual' });
+    const res = await mf.dispatchFetch(`${ORIGIN}${path}`, { method, headers: h, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body), redirect: 'manual', cf: { country } });
     const text = await res.text();
     world.responses.push(text + JSON.stringify([...res.headers]));
     let data = null;
