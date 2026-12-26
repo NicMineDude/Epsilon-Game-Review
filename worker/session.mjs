@@ -23,9 +23,15 @@ export async function getSession(env, request) {
   if (!token || token.length > 100) return null;
   const tokenHash = await sha256Hex(token);
   const row = await env.DB.prepare(
-    'SELECT u.id, u.email, u.tier, s.csrf FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?1 AND s.expires_at > ?2',
+    'SELECT u.id, u.email, u.tier, u.stripe_customer_id, u.stripe_subscription_id, u.sub_status, u.period_start, u.period_end, u.cancel_at_period_end, s.csrf FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?1 AND s.expires_at > ?2',
   ).bind(tokenHash, Date.now()).first();
-  return row ? { user: { id: row.id, email: row.email, tier: row.tier }, csrf: row.csrf, tokenHash } : null;
+  if (!row) return null;
+  const user = {
+    id: row.id, email: row.email, tier: row.tier,
+    customerId: row.stripe_customer_id, subscriptionId: row.stripe_subscription_id, subStatus: row.sub_status,
+    periodStart: row.period_start, periodEnd: row.period_end, cancelAtPeriodEnd: row.cancel_at_period_end === 1,
+  };
+  return { user, csrf: row.csrf, tokenHash };
 }
 
 /** For requests that change something: a session, plus the token only our own page can read. */

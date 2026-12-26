@@ -8,3 +8,7 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 # Leave empty to get template explanations locally.
 ANTHROPIC_KEY_SPECIAL=
+# Stripe test mode: a test secret key, the webhook signing secret and the price ID of the plan.
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+STRIPE_PRICE_ID=

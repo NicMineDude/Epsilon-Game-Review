@@ -25,33 +25,41 @@ export async function claudeEnabled(env) {
   return row?.value === 'on';
 }
 
+/** When this person's current allowance began: the billing period for a subscriber, else the calendar month. */
+export const periodStart = (user, now = Date.now()) =>
+  user.tier === 'paid' && Number.isInteger(user.periodStart) ? user.periodStart : Date.parse(`${monthOf(now)}-01T00:00:00Z`);
+
 export async function usage(env, user, now = Date.now()) {
   const q = LIMITS.quota[user.tier];
   if (!q) return null;
   const row = await env.DB.prepare(
-    'SELECT (SELECT COUNT(*) FROM calls WHERE user_id = ?1 AND day = ?2) AS day, (SELECT COUNT(*) FROM calls WHERE user_id = ?1 AND month = ?3) AS month',
-  ).bind(user.id, dayOf(now), monthOf(now)).first();
+    'SELECT (SELECT COUNT(*) FROM calls WHERE user_id = ?1 AND day = ?2) AS day, (SELECT COUNT(*) FROM calls WHERE user_id = ?1 AND created_at >= ?3) AS month',
+  ).bind(user.id, dayOf(now), periodStart(user, now)).first();
   return { dayUsed: row.day, dayLimit: q.day, monthUsed: row.month, monthLimit: q.month };
 }
 
 /**
- * Reserves one Claude call: checks the person's daily and monthly quota and the pool's monthly
- * budget, and records the most the call could cost, all in one statement. Two requests can never
+ * Reserves one Claude call: checks the person's daily and monthly quota and the pool's budget,
+ * and records the most the call could cost, all in one statement. The special pool's budget is a
+ * monthly ceiling; the paid pool's is everything paid invoices have funded, less everything spent. Two requests can never
  * both take the last place, because the database runs the statement for one of them first.
  * Returns the call's ID, or the name of the limit that was reached.
  */
 export async function reserve(env, user, maxCostMicro, now = Date.now()) {
   const pool = user.tier, q = LIMITS.quota[pool], cap = LIMITS.budgetMicro[pool];
+  const budget = pool === 'paid'
+    ? "(SELECT COALESCE(SUM(cost_micro), 0) FROM calls WHERE pool = 'paid') + ?6 <= (SELECT COALESCE(SUM(funded_micro), 0) FROM payments WHERE refunded = 0) + ?10"
+    : '(SELECT COALESCE(SUM(cost_micro), 0) FROM calls WHERE pool = ?3 AND month = ?5) + ?6 <= ?10';
   if (!q || !Number.isInteger(maxCostMicro) || maxCostMicro <= 0) return { refused: 'tier' };
   const id = crypto.randomUUID(), day = dayOf(now), month = monthOf(now);
   const res = await env.DB.prepare(`
     INSERT INTO calls (id, user_id, pool, day, month, cost_micro, state, created_at)
     SELECT ?1, ?2, ?3, ?4, ?5, ?6, 'reserved', ?7
     WHERE (SELECT COUNT(*) FROM calls WHERE user_id = ?2 AND day = ?4) < ?8
-      AND (SELECT COUNT(*) FROM calls WHERE user_id = ?2 AND month = ?5) < ?9
-      AND (SELECT COALESCE(SUM(cost_micro), 0) FROM calls WHERE pool = ?3 AND month = ?5) + ?6 <= ?10
+      AND (SELECT COUNT(*) FROM calls WHERE user_id = ?2 AND created_at >= ?11) < ?9
+      AND ${budget}
       AND (SELECT tier FROM users WHERE id = ?2) = ?3
-  `).bind(id, user.id, pool, day, month, maxCostMicro, now, q.day, q.month, cap).run();
+  `).bind(id, user.id, pool, day, month, maxCostMicro, now, q.day, q.month, pool === 'paid' ? 0 : cap, periodStart(user, now)).run();
   if (res.meta.changes === 1) return { id, pool, month };
   const u = await usage(env, user, now);
   if (u.dayUsed >= u.dayLimit) return { refused: 'quota_day' };
@@ -68,7 +76,8 @@ export const release = (env, call) => env.DB.prepare("DELETE FROM calls WHERE id
 
 export async function poolSpend(env, pool, month = monthOf()) {
   const row = await env.DB.prepare('SELECT COALESCE(SUM(cost_micro), 0) AS spent, COUNT(*) AS calls FROM calls WHERE pool = ?1 AND month = ?2').bind(pool, month).first();
-  return { spentMicro: row.spent, calls: row.calls, capMicro: LIMITS.budgetMicro[pool] };
+  // Only the special pool has a monthly ceiling to warn about.
+  return { spentMicro: row.spent, calls: row.calls, capMicro: pool === 'special' ? LIMITS.budgetMicro.special : 0 };
 }
 
 /** The warning levels newly passed, each claimed so that it is sent once a month. */

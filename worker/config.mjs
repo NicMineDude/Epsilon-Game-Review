@@ -14,16 +14,20 @@ export const LIMITS = {
   // Answers served from the cache do not count.
   quota: {
     special: { day: 100, month: 1000 },
-    paid: { day: 0, month: 0 },
+    // For a subscriber, "month" is their billing period, not the calendar month.
+    paid: { day: 30, month: 70 },
   },
-  // Monthly spending ceiling per pool, in millionths of a US dollar.
-  // The paid pool stays at zero until subscriptions fund it.
+  // The paid plan. Each paid invoice funds this much Claude spending for the paid pool,
+  // in millionths of a US dollar. The paid pool can never spend more than invoices have funded.
+  plan: { priceLabel: '2.99 CAD a month', fundedMicroPerPayment: 1_000_000 },
+  // Monthly spending ceiling for the special pool, in millionths of a US dollar.
+  // The paid pool has no fixed ceiling here: it is limited by paid invoices (see plan above).
   budgetMicro: { special: 50_000_000, paid: 0 },
   // Send the owner a warning when a pool passes these shares of its ceiling.
   warnAtPercent: [50, 80],
 
   // Requests per minute, counted whether or not the answer came from the cache.
-  rate: { explainPerAccount: 30, explainPerIp: 60, signInPerIp: 10, otherPerIp: 120 },
+  rate: { explainPerAccount: 30, explainPerIp: 60, signInPerIp: 10, otherPerIp: 120, billingPerIp: 10 },
 
   maxBodyBytes: 8 * 1024,
   sessionDays: 30,

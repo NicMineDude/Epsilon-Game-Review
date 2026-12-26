@@ -5,12 +5,14 @@
 //   npm run admin -- list                          who has special status
 //   npm run admin -- status                        this month's spending and the off switch
 //   npm run admin -- claude off | on               stop or resume every Claude call at once
+//   npm run admin -- tester add|remove <email>     who may subscribe while payments are in test mode
+//   npm run admin -- tester list
 // Add --local to act on the local development database instead of the live one.
 import { execFileSync } from 'node:child_process';
 
 const args = process.argv.slice(2).filter(a => a !== '--local');
 const where = process.argv.includes('--local') ? '--local' : '--remote';
-const [command, value] = args;
+const [command, value, extra] = args;
 
 function sql(statement) {
   const out = execFileSync('npx', ['wrangler', 'd1', 'execute', 'epsilon', where, '--json', '--command', statement], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
@@ -34,7 +36,7 @@ switch (command) {
   }
   case 'revoke': {
     const e = email(value);
-    sql(`DELETE FROM grants WHERE email = '${e}'; UPDATE users SET tier = 'free' WHERE email = '${e}' AND tier = 'special';`);
+    sql(`DELETE FROM grants WHERE email = '${e}'; UPDATE users SET tier = CASE WHEN sub_status IN ('active', 'trialing') THEN 'paid' ELSE 'free' END WHERE email = '${e}' AND tier = 'special';`);
     console.log(`${e} no longer has special status.`);
     // An account whose Google address has changed is not matched by email; it loses the status at its next sign-in.
     const left = sql("SELECT email FROM users WHERE tier = 'special' AND email NOT IN (SELECT email FROM grants)");
@@ -54,6 +56,8 @@ switch (command) {
     for (const r of rows) console.log(`${r.pool}: ${r.calls} calls, ${usd(r.micro)} in ${month}`);
     const [stuck] = sql(`SELECT COUNT(*) AS n, COALESCE(SUM(cost_micro), 0) AS micro FROM calls WHERE state = 'reserved' AND created_at < ${Date.now() - 120_000}`);
     if (stuck.n) console.log(`${stuck.n} call(s) never finished and are counted at their worst-case cost (${usd(stuck.micro)}).`);
+    const [paid] = sql("SELECT (SELECT COALESCE(SUM(funded_micro), 0) FROM payments WHERE refunded = 0) AS funded, (SELECT COALESCE(SUM(cost_micro), 0) FROM calls WHERE pool = 'paid') AS spent, (SELECT COUNT(*) FROM payments WHERE refunded = 0) AS invoices, (SELECT COUNT(*) FROM users WHERE sub_status IN ('active', 'trialing')) AS subs");
+    console.log(`Subscriptions: ${paid.subs} active, ${paid.invoices} paid invoices. Paid pool: ${usd(paid.spent)} spent of ${usd(paid.funded)} funded, all time.`);
     const [users] = sql("SELECT COUNT(*) AS n, SUM(tier = 'special') AS special, SUM(tier = 'paid') AS paid FROM users");
     console.log(`Accounts: ${users.n} (${users.special ?? 0} special, ${users.paid ?? 0} paid)`);
     break;
@@ -64,6 +68,14 @@ switch (command) {
     console.log(`Claude calls are now ${value}. This takes effect on the next request.`);
     break;
   }
+  case 'tester': {
+    if (value === 'list') { const rows = sql('SELECT email FROM testers ORDER BY email'); console.log(rows.length ? rows.map(r => r.email).join('\n') : 'No testers.'); break; }
+    if (value !== 'add' && value !== 'remove') { console.error('Use: tester add <email> | tester remove <email> | tester list'); process.exit(1); }
+    const e = email(extra);
+    sql(value === 'add' ? `INSERT OR IGNORE INTO testers (email) VALUES ('${e}')` : `DELETE FROM testers WHERE email = '${e}'`);
+    console.log(value === 'add' ? `${e} may subscribe while payments are in test mode.` : `${e} is no longer a tester.`);
+    break;
+  }
   default:
-    console.log('Commands: grant <email> | revoke <email> | list | status | claude on|off   (add --local for the development database)');
+    console.log('Commands: grant <email> | revoke <email> | list | status | claude on|off | tester add|remove|list   (add --local for the development database)');
 }

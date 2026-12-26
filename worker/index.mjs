@@ -1,4 +1,5 @@
 // The API behind chess.mlbakery.ca. Static files are served by Cloudflare without running this.
+import { billingConfigured, billingOpenTo, checkout, portal, webhook } from './billing.mjs';
 import { deleteAccount, finishSignIn, signInConfigured, signOut, startSignIn } from './auth.mjs';
 import { LIMITS } from './config.mjs';
 import { explainRoute } from './explain.mjs';
@@ -14,6 +15,12 @@ async function me(request, env, ctx) {
   const { user } = session;
   return json({
     ...base, signedIn: true, email: user.email, tier: user.tier, csrf: session.csrf,
+    billing: {
+      available: await billingOpenTo(env, user), testMode: env.STRIPE_MODE !== 'live',
+      price: LIMITS.plan.priceLabel, perPeriod: LIMITS.quota.paid.month, perDay: LIMITS.quota.paid.day,
+    },
+    subscription: user.subStatus && billingConfigured(env)
+      ? { status: user.subStatus, periodEnd: user.periodEnd, cancelAtPeriodEnd: user.cancelAtPeriodEnd } : null,
     explanations: user.tier === 'free' ? null : { enabled: await claudeEnabled(env), ...(await usage(env, user)) },
   });
 }
@@ -25,6 +32,9 @@ const ROUTES = {
   'POST /api/auth/signout': signOut,
   'POST /api/account/delete': deleteAccount,
   'POST /api/explain': explainRoute,
+  'POST /api/billing/checkout': checkout,
+  'POST /api/billing/portal': portal,
+  'POST /api/stripe/webhook': webhook,
 };
 
 export default {

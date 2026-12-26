@@ -2,6 +2,7 @@
 import * as oauth from 'oauth4webapi';
 import { LIMITS } from './config.mjs';
 import { HttpError, clientIp, cookies, json, randomToken, readJson, redirect, requireSameOrigin, sameText, setCookie } from './http.mjs';
+import { billingConfigured, cancelNow } from './billing.mjs';
 import { ipKey, rateLimit } from './limits.mjs';
 import { clearSessionCookie, createSession, endSession, requireSession } from './session.mjs';
 
@@ -90,7 +91,7 @@ export async function finishSignIn(request, env, ctx) {
     'INSERT INTO users (id, google_sub, email, created_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (google_sub) DO UPDATE SET email = excluded.email',
   ).bind(crypto.randomUUID(), claims.sub, email, Date.now()).run();
   // Special status follows the owner's list for the address the account has now, in both directions.
-  await env.DB.prepare("UPDATE users SET tier = CASE WHEN EXISTS (SELECT 1 FROM grants WHERE email = ?2) THEN 'special' ELSE 'free' END WHERE google_sub = ?1 AND tier IN ('free', 'special')").bind(claims.sub, email).run();
+  await env.DB.prepare("UPDATE users SET tier = CASE WHEN EXISTS (SELECT 1 FROM grants WHERE email = ?2) THEN 'special' WHEN sub_status IN ('active', 'trialing') THEN 'paid' ELSE 'free' END WHERE google_sub = ?1").bind(claims.sub, email).run();
   const user = await env.DB.prepare('SELECT id FROM users WHERE google_sub = ?1').bind(claims.sub).first();
   return redirect(`${env.APP_ORIGIN}/`, [clearFlow, await createSession(env, user.id)]);
 }
@@ -105,8 +106,15 @@ export async function signOut(request, env) {
 export async function deleteAccount(request, env) {
   requireSameOrigin(request, env);
   const { user } = await requireSession(env, request);
+  // A subscription must not go on charging someone who no longer has an account. If Stripe cannot
+  // be told to stop, the account stays, and the person is told to try again.
+  if (user.subscriptionId && user.subStatus !== 'canceled') {
+    if (!billingConfigured(env)) throw new HttpError(503, 'cancel_failed');
+    try { await cancelNow(env, user.subscriptionId); } catch { throw new HttpError(502, 'cancel_failed'); }
+  }
   await env.DB.batch([
     env.DB.prepare('UPDATE calls SET user_id = NULL WHERE user_id = ?1').bind(user.id),
+    env.DB.prepare('UPDATE payments SET customer_id = NULL WHERE customer_id = ?1').bind(user.customerId ?? ''),
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?1').bind(user.id),
     env.DB.prepare('DELETE FROM grants WHERE email = ?1').bind(user.email),
     env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(user.id),

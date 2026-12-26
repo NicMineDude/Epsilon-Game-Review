@@ -11,11 +11,14 @@
     "APP_ORIGIN": "https://chess.mlbakery.ca",
     // Set to anything but "on" and deploy to switch every Claude call off. The admin script does it without a deploy.
     "CLAUDE": "on",
+    // "test" until the owner approves real payments. A live Stripe key is refused while this says "test".
+    "STRIPE_MODE": "test",
     "MAILGUN_DOMAIN": "mlbakery.ca"
   },
   // Secrets, set with `npx wrangler secret put NAME` and never written in this file:
   // GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, TURNSTILE_SITE_KEY, TURNSTILE_SECRET,
   // ANTHROPIC_KEY_SPECIAL, ANTHROPIC_KEY_PAID, MAILGUN_API_KEY, ALERT_EMAIL
+  // For subscriptions: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID
   // Our own log lines only. Per-request logs are off, so sign-in addresses with one-time codes are not stored.
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "routes": [{ "pattern": "chess.mlbakery.ca", "custom_domain": true }]

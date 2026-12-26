@@ -21,13 +21,13 @@ async function person(tier = 'special') {
 }
 /** Fills the calls table so that a limit is nearly reached. */
 const filler = (userId, pool, costMicro, times = 1) => t.db.batch(Array.from({ length: times }, () =>
-  t.db.prepare("INSERT INTO calls (id, user_id, pool, day, month, cost_micro, state, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'done', 0)").bind(crypto.randomUUID(), userId, pool, today(), month(), costMicro)));
+  t.db.prepare("INSERT INTO calls (id, user_id, pool, day, month, cost_micro, state, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'done', ?7)").bind(crypto.randomUUID(), userId, pool, today(), month(), costMicro, Date.now())));
 
 before(async () => { t = await start(); });
 after(async () => { await t?.stop(); });
 beforeEach(async () => {
   Object.assign(t.world, { turnstileOk: true, forgeSignature: false, anthropic: () => t.world.answer(GOOD) });
-  t.world.anthropicCalls.length = 0; t.world.mail.length = 0;
+  t.world.anthropicCalls.length = 0; t.world.mail.length = 0; t.world.stripeCalls.length = 0; t.world.stripeDown = false;
   await t.db.batch([t.db.prepare('DELETE FROM calls'), t.db.prepare('DELETE FROM rate'), t.db.prepare('DELETE FROM notices'), t.db.prepare("UPDATE settings SET value = 'on' WHERE key = 'claude'")]);
   for (const k of (await (await t.mf.getKVNamespace('CACHE')).list()).keys) await (await t.mf.getKVNamespace('CACHE')).delete(k.name);
 });
@@ -262,7 +262,7 @@ test('many simultaneous requests cannot exceed a daily quota', async () => {
 
 test('a monthly quota holds too', async () => {
   const who = await person();
-  await t.db.batch(Array.from({ length: 1000 }, (_, i) => t.db.prepare("INSERT INTO calls (id, user_id, pool, day, month, cost_micro, state, created_at) VALUES (?1, ?2, 'special', '2000-01-01', ?3, 1, 'done', 0)").bind(`m${i}`, who.id, month())));
+  await t.db.batch(Array.from({ length: 1000 }, (_, i) => t.db.prepare("INSERT INTO calls (id, user_id, pool, day, month, cost_micro, state, created_at) VALUES (?1, ?2, 'special', '2000-01-01', ?3, 1, 'done', ?4)").bind(`m${i}`, who.id, month(), Date.now())));
   assert.equal((await explain(who)).data.reason, 'quota_month');
   assert.equal(t.world.anthropicCalls.length, 0);
 });
@@ -382,6 +382,233 @@ test('signing out ends the session, and deleting an account removes the person',
   assert.equal((await t.call('GET', '/api/me', { as: back })).data.signedIn, false);
 });
 
+// ------------------------------------------------------------------ payments
+
+/** A request no earlier test has asked for, so the shared cache cannot answer it. */
+let variant = 1000;
+const fresh = () => ({ ...INPUT, before: { lines: [{ score: { cp: ++variant }, pv: INPUT.before.lines[0].pv }] } });
+const tierOf = async who => (await t.call('GET', '/api/me', { as: who })).data.tier;
+/** A free account that may subscribe in test mode, with the Stripe customer it will get. */
+async function buyer() {
+  const who = await person('free');
+  await t.db.prepare('INSERT INTO testers (email) VALUES (?1)').bind(who.email).run();
+  return { ...who, cus: `cus_${who.id.replaceAll('-', '').slice(0, 14)}` };
+}
+/** The events Stripe sends when a checkout succeeds and its first invoice is paid. */
+async function subscribe(who, { pay = true } = {}) {
+  t.setSub(who.cus, { metadata: { user_id: who.id } });
+  assert.equal((await t.stripeEvent('checkout.session.completed', { client_reference_id: who.id, customer: who.cus })).status, 200);
+  if (pay) assert.equal((await t.stripeEvent('invoice.paid', { id: `in_${who.cus}_1`, customer: who.cus, amount_paid: 299 })).status, 200);
+}
+
+test('checkout is started on Stripe for a signed-in free account, and grants nothing by itself', async () => {
+  const who = await buyer();
+  assert.equal((await t.call('POST', '/api/billing/checkout')).status, 401);
+  assert.equal((await t.call('POST', '/api/billing/checkout', { as: who, origin: 'https://evil.example' })).status, 403);
+  assert.equal((await t.call('POST', '/api/billing/checkout', { as: who, csrf: 'guess' })).status, 403);
+  const res = await t.call('POST', '/api/billing/checkout', { as: who });
+  assert.equal(res.status, 200);
+  assert.match(res.data.url, /^https:\/\/checkout\.stripe\.com\//);
+  const sent = t.world.stripeCalls.at(-1);
+  assert.equal(sent.key, `Bearer ${SECRETS.STRIPE_SECRET_KEY}`);
+  assert.deepEqual([sent.form.mode, sent.form['line_items[0][price]'], sent.form.client_reference_id, sent.form['subscription_data[metadata][user_id]'], sent.form.customer_email],
+    ['subscription', 'price_test_plan', who.id, who.id, who.email]);
+  assert.equal(sent.form.success_url, `${ORIGIN}/?checkout=done`);
+  // No card field exists on any route, and returning from Stripe changes nothing.
+  assert.equal((await t.call('GET', '/?checkout=done', { as: who })).status, 404);
+  assert.equal(await tierOf(who), 'free');
+  assert.equal((await explain(who)).status, 403);
+
+  // While payments are in test mode, an address the owner has not listed cannot subscribe.
+  const stranger = await person('free');
+  assert.equal((await t.call('GET', '/api/me', { as: stranger })).data.billing.available, false);
+  assert.equal((await t.call('POST', '/api/billing/checkout', { as: stranger })).status, 503);
+  // Someone who already has written explanations is not sold them again.
+  const special = await person();
+  await t.db.prepare('INSERT INTO testers (email) VALUES (?1)').bind(special.email).run();
+  assert.equal((await t.call('POST', '/api/billing/checkout', { as: special })).status, 409);
+});
+
+test('paid access comes only from a webhook with a valid signature', async () => {
+  const who = await buyer();
+  t.setSub(who.cus, { metadata: { user_id: who.id } });
+  const done = { client_reference_id: who.id, customer: who.cus };
+  const paid = { id: 'in_forged', customer: who.cus, amount_paid: 299 };
+  const refused = async (label, opts) => {
+    for (const [type, obj] of [['checkout.session.completed', done], ['invoice.paid', paid], ['customer.subscription.updated', { customer: who.cus }]]) {
+      assert.equal((await t.stripeEvent(type, obj, opts)).status, 400, `${label} ${type}`);
+    }
+  };
+  await refused('no signature', { signature: null });
+  await refused('wrong secret', { secret: 'whsec_guess' });
+  await refused('garbage', { signature: 't=1,v1=00' });
+  await refused('old timestamp', { at: Math.floor(Date.now() / 1000) - 3600 });
+  // Being signed in as the account in question does not help.
+  await refused('own session', { signature: null, as: who });
+  assert.equal((await t.call('POST', '/api/stripe/webhook', { as: who, body: { id: 'evt_x', type: 'invoice.paid', livemode: false, data: { object: paid } } })).status, 400);
+  // A correctly signed event from the other mode is ignored.
+  assert.equal((await t.stripeEvent('checkout.session.completed', done, { livemode: true })).data.ignored, 'mode');
+  assert.equal(await tierOf(who), 'free');
+  assert.equal(await count('SELECT COUNT(*) AS n FROM payments'), 0);
+  assert.equal(await count(`SELECT COUNT(*) AS n FROM users WHERE id = '${who.id}' AND stripe_customer_id IS NOT NULL`), 0);
+
+  await subscribe(who);
+  const me = (await t.call('GET', '/api/me', { as: who })).data;
+  assert.deepEqual([me.tier, me.subscription.status, me.subscription.cancelAtPeriodEnd, me.explanations.monthLimit, me.explanations.dayLimit], ['paid', 'active', false, 70, 30]);
+  assert.ok(me.subscription.periodEnd > Date.now());
+  const res = await explain(who);
+  assert.equal(res.data.source, 'llm');
+  assert.equal(t.world.anthropicCalls[0].key, SECRETS.ANTHROPIC_KEY_PAID);
+  await t.db.prepare("DELETE FROM calls WHERE pool = 'paid'").run();
+});
+
+test('repeated and out-of-order Stripe events change nothing', async () => {
+  const who = await buyer();
+  await subscribe(who);
+  const before = await count('SELECT COUNT(*) AS n FROM payments WHERE refunded = 0');
+  const invoice = { id: `in_${who.cus}_1`, customer: who.cus, amount_paid: 299 };
+  // The same event delivered again, and the same invoice under a new event ID.
+  const again = await t.stripeEvent('invoice.paid', { ...invoice, id: 'in_twice' }, { id: 'evt_same' });
+  assert.equal(again.status, 200);
+  assert.equal((await t.stripeEvent('invoice.paid', { ...invoice, id: 'in_twice' }, { id: 'evt_same' })).data.duplicate, true);
+  assert.equal((await t.stripeEvent('invoice.paid', invoice)).status, 200);
+  assert.equal(await count('SELECT COUNT(*) AS n FROM payments WHERE refunded = 0'), before + 1);
+
+  // Stripe has since cancelled the subscription. An old "it is active" event arrives late.
+  t.setSub(who.cus, { status: 'canceled', metadata: { user_id: who.id } });
+  assert.equal((await t.stripeEvent('customer.subscription.deleted', { customer: who.cus, status: 'canceled' })).status, 200);
+  assert.equal(await tierOf(who), 'free');
+  assert.equal((await t.stripeEvent('customer.subscription.updated', { customer: who.cus, status: 'active' })).status, 200);
+  assert.equal(await tierOf(who), 'free', 'the stale event did not bring access back');
+  assert.equal((await explain(who)).status, 403);
+
+  // The subscription event can arrive before the checkout event; the account is still found.
+  const early = await buyer();
+  t.setSub(early.cus, { metadata: { user_id: early.id } });
+  assert.equal((await t.stripeEvent('customer.subscription.created', { customer: early.cus })).status, 200);
+  assert.equal(await tierOf(early), 'paid');
+  // An event naming someone else's account ID in its own text cannot attach a customer to it.
+  const victim = await person('free');
+  t.setSub('cus_attacker', { metadata: {} });
+  await t.stripeEvent('customer.subscription.updated', { customer: 'cus_attacker', metadata: { user_id: victim.id } });
+  assert.equal(await tierOf(victim), 'free');
+  await t.db.prepare('DELETE FROM payments').run();
+});
+
+test('a failed event is retried, not lost', async () => {
+  const who = await buyer();
+  t.setSub(who.cus, { metadata: { user_id: who.id } });
+  t.world.stripeDown = true;
+  assert.equal((await t.stripeEvent('checkout.session.completed', { client_reference_id: who.id, customer: who.cus }, { id: 'evt_retry' })).status, 500);
+  assert.equal(await tierOf(who), 'free');
+  t.world.stripeDown = false;
+  assert.equal((await t.stripeEvent('checkout.session.completed', { client_reference_id: who.id, customer: who.cus }, { id: 'evt_retry' })).data.duplicate, undefined);
+  assert.equal(await tierOf(who), 'paid');
+});
+
+test('renewal, failed payment, cancellation, refund and dispute each do the right thing', async () => {
+  const who = await buyer();
+  await subscribe(who);
+  // The allowance is per billing period: 70 used means no more until the next period.
+  await filler(who.id, 'paid', 1, 70);
+  await t.db.prepare("UPDATE calls SET day = '2000-01-01' WHERE user_id = ?1").bind(who.id).run();
+  assert.equal((await explain(who, fresh())).data.reason, 'quota_month');
+  const next = Math.floor(Date.now() / 1000);
+  await new Promise(r => setTimeout(r, 1100));
+  t.setSub(who.cus, { current_period_start: next + 1, current_period_end: next + 30 * 86400, metadata: { user_id: who.id } });
+  await t.db.prepare("UPDATE calls SET day = '2000-01-01' WHERE user_id = ?1").bind(who.id).run();
+  await t.stripeEvent('invoice.paid', { id: `in_${who.cus}_2`, customer: who.cus, amount_paid: 299 });
+  await new Promise(r => setTimeout(r, 1100));
+  assert.equal((await explain(who, fresh())).data.source, 'llm', 'the renewal starts a new allowance');
+
+  // Cancelling keeps access to the end of the period that was paid for.
+  t.setSub(who.cus, { cancel_at_period_end: true, metadata: { user_id: who.id } });
+  await t.stripeEvent('customer.subscription.updated', { customer: who.cus });
+  let me = (await t.call('GET', '/api/me', { as: who })).data;
+  assert.deepEqual([me.tier, me.subscription.cancelAtPeriodEnd], ['paid', true]);
+
+  // A failed renewal pauses access; paying brings it back.
+  t.setSub(who.cus, { status: 'past_due', metadata: { user_id: who.id } });
+  await t.stripeEvent('invoice.payment_failed', { customer: who.cus });
+  me = (await t.call('GET', '/api/me', { as: who })).data;
+  assert.deepEqual([me.tier, me.subscription.status], ['free', 'past_due']);
+  assert.equal((await explain(who)).status, 403);
+  assert.equal((await t.call('POST', '/api/billing/portal', { as: who })).data.url.startsWith('https://billing.stripe.com/'), true);
+  t.setSub(who.cus, { metadata: { user_id: who.id } });
+  await t.stripeEvent('invoice.paid', { id: `in_${who.cus}_3`, customer: who.cus, amount_paid: 299 });
+  assert.equal(await tierOf(who), 'paid');
+
+  // A full refund takes back the access, that invoice's funding, and stops further billing.
+  const funded = await count('SELECT COUNT(*) AS n FROM payments WHERE refunded = 0');
+  await t.stripeEvent('charge.refunded', { customer: who.cus, refunded: false });
+  assert.equal(await tierOf(who), 'paid', 'a partial refund changes nothing');
+  await t.stripeEvent('charge.refunded', { customer: who.cus, refunded: true });
+  assert.equal(await tierOf(who), 'free');
+  assert.equal(await count('SELECT COUNT(*) AS n FROM payments WHERE refunded = 0'), funded - 1);
+  assert.ok(t.world.stripeCalls.some(c => c.method === 'DELETE' && c.path.startsWith('/v1/subscriptions/')));
+
+  // A dispute does the same, found through the charge.
+  const other = await buyer();
+  await subscribe(other);
+  t.world.charges.set('ch_disputed', { customer: other.cus });
+  await t.stripeEvent('charge.dispute.created', { charge: 'ch_disputed' });
+  assert.equal(await tierOf(other), 'free');
+  assert.equal(t.world.subs.get(other.cus)[0].status, 'canceled');
+  await t.db.prepare('DELETE FROM payments').run(); await t.db.prepare("DELETE FROM calls WHERE pool = 'paid'").run();
+});
+
+test('the paid pool can only spend what paid invoices have funded', async () => {
+  const { LIMITS } = await import('../worker/config.mjs');
+  const who = await buyer();
+  await subscribe(who, { pay: false });
+  assert.equal(await tierOf(who), 'paid');
+  assert.equal((await explain(who, fresh())).data.reason, 'budget', 'an active subscription with no paid invoice funds nothing');
+  await t.stripeEvent('invoice.paid', { id: 'in_zero', customer: who.cus, amount_paid: 0 });
+  assert.equal((await explain(who, fresh())).data.reason, 'budget', 'a zero invoice funds nothing');
+  await t.stripeEvent('invoice.paid', { id: 'in_funds', customer: who.cus, amount_paid: 299 });
+
+  // Find what one call reserves, then leave room for exactly two and send 20 at once.
+  let worst = 0;
+  t.world.anthropic = async () => {
+    worst ||= (await t.db.prepare("SELECT MAX(cost_micro) AS m FROM calls WHERE state = 'reserved'").first()).m;
+    await new Promise(r => setTimeout(r, 300));
+    return t.world.answer(GOOD);
+  };
+  assert.equal((await explain(who, fresh())).data.source, 'llm');
+  assert.ok(worst > 14000);
+  await t.db.prepare("DELETE FROM calls WHERE pool = 'paid'").run();
+  await t.db.prepare("INSERT INTO calls (id, user_id, pool, day, month, cost_micro, state, created_at) VALUES ('pad', NULL, 'paid', '2000-01-01', '2000-01', ?1, 'done', 0)").bind(LIMITS.plan.fundedMicroPerPayment - 2 * worst).run();
+  t.world.anthropicCalls.length = 0;
+  const results = await Promise.all(Array.from({ length: 20 }, () => explain(who, fresh())));
+  assert.equal(t.world.anthropicCalls.length, 2);
+  assert.equal(results.filter(r => r.data.reason === 'budget').length, 18);
+  await t.db.prepare('DELETE FROM payments').run(); await t.db.prepare("DELETE FROM calls WHERE pool = 'paid'").run();
+});
+
+test('deleting an account cancels its subscription first', async () => {
+  const who = await buyer();
+  await subscribe(who);
+  t.world.stripeDown = true;
+  assert.equal((await t.call('POST', '/api/account/delete', { as: who })).status, 502);
+  assert.equal(await tierOf(who), 'paid', 'the account stays while Stripe cannot be told to stop');
+  t.world.stripeDown = false;
+  assert.equal((await t.call('POST', '/api/account/delete', { as: who })).status, 200);
+  assert.equal(t.world.subs.get(who.cus)[0].status, 'canceled');
+  assert.equal(await count(`SELECT COUNT(*) AS n FROM users WHERE id = '${who.id}'`), 0);
+  assert.equal(await count(`SELECT COUNT(*) AS n FROM payments WHERE customer_id = '${who.cus}'`), 0);
+  await t.db.prepare('DELETE FROM payments').run();
+});
+
+test('a live Stripe key is refused until the site is switched to live mode', async () => {
+  const { billingConfigured } = await import('../worker/billing.mjs');
+  const env = key => ({ STRIPE_SECRET_KEY: key, STRIPE_WEBHOOK_SECRET: 'w', STRIPE_PRICE_ID: 'p' });
+  assert.equal(billingConfigured(env('sk_test_x')), true);
+  assert.equal(billingConfigured(env('sk_live_x')), false);
+  assert.equal(billingConfigured({ ...env('sk_live_x'), STRIPE_MODE: 'live' }), true);
+  assert.equal(billingConfigured({ ...env('sk_test_x'), STRIPE_MODE: 'live' }), false);
+  assert.equal(billingConfigured({ STRIPE_SECRET_KEY: 'sk_test_x' }), false);
+});
+
 // ------------------------------------------------------------------ secrets
 
 test('no secret appears in a response, a log, the site files or the repository history', async () => {
@@ -403,7 +630,7 @@ test('no secret appears in a response, a log, the site files or the repository h
   for (const file of walk('public').filter(f => /\.(js|mjs|html|css|json|txt)$/.test(f) || path.basename(f) === '_headers')) {
     const text = readFileSync(file, 'utf8');
     assert.doesNotMatch(text, shapes, file);
-    assert.doesNotMatch(text, /ANTHROPIC_KEY|GOOGLE_CLIENT_SECRET|TURNSTILE_SECRET|MAILGUN_API_KEY/, `${file} names a secret`);
+    assert.doesNotMatch(text, /ANTHROPIC_KEY|GOOGLE_CLIENT_SECRET|TURNSTILE_SECRET|MAILGUN_API_KEY|STRIPE_SECRET|STRIPE_WEBHOOK/, `${file} names a secret`);
   }
   const history = execFileSync('git', ['log', '--all', '-p', '--no-color', '--', '.', ':!package-lock.json', ':!public/vendor'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   // The made-up values in the test harness are the one known exception.
