@@ -70,7 +70,7 @@ export async function checkout(request, env, ctx) {
   const session = await stripe(env, 'POST', '/checkout/sessions', {
     mode: 'subscription',
     // Cards only (Apple Pay and Google Pay are cards): the payment is confirmed at once, never days later.
-    'payment_method_types[0]': 'card',
+    'allowed_payment_method_types[0]': 'card',
     'line_items[0][price]': env.STRIPE_PRICE_ID,
     'line_items[0][quantity]': '1',
     client_reference_id: user.id,

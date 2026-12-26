@@ -411,7 +411,7 @@ test('checkout is started on Stripe for a signed-in free account, and grants not
   assert.match(res.data.url, /^https:\/\/checkout\.stripe\.com\//);
   const sent = t.world.stripeCalls.at(-1);
   assert.equal(sent.key, `Bearer ${SECRETS.STRIPE_SECRET_KEY}`);
-  assert.deepEqual([sent.form.mode, sent.form['line_items[0][price]'], sent.form.client_reference_id, sent.form['subscription_data[metadata][user_id]'], sent.form.customer, sent.form['payment_method_types[0]']],
+  assert.deepEqual([sent.form.mode, sent.form['line_items[0][price]'], sent.form.client_reference_id, sent.form['subscription_data[metadata][user_id]'], sent.form.customer, sent.form['allowed_payment_method_types[0]']],
     ['subscription', 'price_test_plan', who.id, who.id, who.cus, 'card']);
   // The Stripe customer is made once per account, so a second checkout reuses it.
   const made = t.world.stripeCalls.filter(c => c.path === '/v1/customers');
