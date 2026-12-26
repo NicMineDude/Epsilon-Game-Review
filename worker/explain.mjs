@@ -101,16 +101,23 @@ export async function explainRoute(request, env, ctx) {
   const call = await reserve(env, user, reservedMicro);
   if (call.refused) return json({ ...template(call.refused), quota: await usage(env, user) });
 
-  let result;
-  try {
-    result = await write(env, call.pool, facts, sheet, reservedMicro);
-  } catch {
-    result = { value: null, spent: reservedMicro, reason: 'llm_error', sure: false };
-  }
-  // 6. Correct the reservation. A call that never reached the model gives its place back.
-  if (result.spent === 0 && result.sure) await release(env, call);
-  else await settle(env, call, result.spent, result.value ? 'done' : 'failed');
-  ctx.waitUntil(warnIfDue(env, call.pool, call.month));
+  // The call and its bookkeeping run to the end even if the visitor closes the page meanwhile,
+  // so a reservation is never left behind at its worst-case cost.
+  const work = (async () => {
+    let result;
+    try {
+      result = await write(env, call.pool, facts, sheet, reservedMicro);
+    } catch {
+      result = { value: null, spent: reservedMicro, reason: 'llm_error', sure: false };
+    }
+    // 6. Correct the reservation. A call that never reached the model gives its place back.
+    if (result.spent === 0 && result.sure) await release(env, call);
+    else await settle(env, call, result.spent, result.value ? 'done' : 'failed');
+    await warnIfDue(env, call.pool, call.month);
+    return result;
+  })();
+  ctx.waitUntil(work.catch(() => {}));
+  const result = await work;
 
   const quota = await usage(env, user);
   if (!result.value) return json({ ...template(result.reason), quota });

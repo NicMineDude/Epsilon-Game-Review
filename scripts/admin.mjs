@@ -52,6 +52,8 @@ switch (command) {
     const rows = sql(`SELECT pool, COUNT(*) AS calls, COALESCE(SUM(cost_micro), 0) AS micro FROM calls WHERE month = '${month}' GROUP BY pool`);
     if (!rows.length) console.log(`No Claude calls in ${month}.`);
     for (const r of rows) console.log(`${r.pool}: ${r.calls} calls, ${usd(r.micro)} in ${month}`);
+    const [stuck] = sql(`SELECT COUNT(*) AS n, COALESCE(SUM(cost_micro), 0) AS micro FROM calls WHERE state = 'reserved' AND created_at < ${Date.now() - 120_000}`);
+    if (stuck.n) console.log(`${stuck.n} call(s) never finished and are counted at their worst-case cost (${usd(stuck.micro)}).`);
     const [users] = sql("SELECT COUNT(*) AS n, SUM(tier = 'special') AS special, SUM(tier = 'paid') AS paid FROM users");
     console.log(`Accounts: ${users.n} (${users.special ?? 0} special, ${users.paid ?? 0} paid)`);
     break;
