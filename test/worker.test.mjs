@@ -390,6 +390,7 @@ test('no secret appears in a response, a log, the site files or the repository h
     assert.doesNotMatch(text, /ANTHROPIC_KEY|GOOGLE_CLIENT_SECRET|TURNSTILE_SECRET|MAILGUN_API_KEY/, `${file} names a secret`);
   }
   const history = execFileSync('git', ['log', '--all', '-p', '--no-color', '--', '.', ':!package-lock.json', ':!public/vendor'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
-  assert.doesNotMatch(history, shapes);
+  // The made-up values in the test harness are the one known exception.
+  assert.doesNotMatch(Object.values(SECRETS).reduce((text, v) => text.replaceAll(v, ''), history), shapes);
   for (const file of ['wrangler.jsonc', 'worker/config.mjs', 'scripts/admin.mjs']) assert.doesNotMatch(readFileSync(file, 'utf8'), shapes, file);
 });
