@@ -76,6 +76,22 @@ switch (command) {
     console.log(value === 'add' ? `${e} may subscribe while payments are in test mode.` : `${e} is no longer a tester.`);
     break;
   }
+  case 'clear-test-payments': {
+    // Run once, just before payments are switched to live. Customers, subscriptions and payments made
+    // in Stripe's test mode do not exist in live mode, so nothing of them may be left behind.
+    const live = sql('SELECT (SELECT COUNT(*) FROM payments WHERE livemode = 1) + (SELECT COUNT(*) FROM users WHERE sub_live = 1) AS n')[0].n;
+    if (live > 0) { console.error('Live payments or subscriptions already exist, so nothing was changed.'); process.exit(1); }
+    const found = sql("SELECT (SELECT COUNT(*) FROM users WHERE stripe_customer_id IS NOT NULL) AS customers, (SELECT COUNT(*) FROM payments) AS payments, (SELECT COUNT(*) FROM stripe_events) AS events, (SELECT COUNT(*) FROM calls WHERE pool = 'paid') AS calls")[0];
+    console.log(`Test data: ${found.customers} customer link(s), ${found.payments} payment(s), ${found.events} Stripe message(s), ${found.calls} explanation(s) charged to the paid pool.`);
+    if (value !== '--yes') { console.log('Nothing was changed. Run again with --yes to clear it.'); break; }
+    sql("UPDATE users SET tier = CASE WHEN tier = 'paid' THEN 'free' ELSE tier END, stripe_customer_id = NULL, stripe_subscription_id = NULL, sub_status = NULL, period_start = NULL, period_end = NULL, cancel_at_period_end = 0, sub_live = 0 WHERE stripe_customer_id IS NOT NULL OR tier = 'paid'");
+    sql('DELETE FROM payments');
+    sql('DELETE FROM stripe_events');
+    // Test explanations were the owner's own, so they move to the owner's budget and stay on record.
+    sql("UPDATE calls SET pool = 'special' WHERE pool = 'paid'");
+    console.log('Cleared. Test explanations now count toward the special budget.');
+    break;
+  }
   default:
-    console.log('Commands: grant <email> | revoke <email> | list | status | claude on|off | tester add|remove|list   (add --local for the development database)');
+    console.log('Commands: grant <email> | revoke <email> | list | status | claude on|off | tester add|remove|list | clear-test-payments [--yes]   (add --local for the development database)');
 }

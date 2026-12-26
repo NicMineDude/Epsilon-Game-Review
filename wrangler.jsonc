@@ -12,7 +12,7 @@
     // Set to anything but "on" and deploy to switch every Claude call off. The admin script does it without a deploy.
     "CLAUDE": "on",
     // "test" until the owner approves real payments. A live Stripe key is refused while this says "test".
-    "STRIPE_MODE": "test",
+    "STRIPE_MODE": "live",
     "MAILGUN_DOMAIN": "mlbakery.ca"
   },
   // Secrets, set with `npx wrangler secret put NAME` and never written in this file:

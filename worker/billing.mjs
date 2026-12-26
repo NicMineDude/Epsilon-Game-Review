@@ -76,6 +76,8 @@ export async function checkout(request, env, ctx) {
     client_reference_id: user.id,
     'subscription_data[metadata][user_id]': user.id,
     customer: customerId,
+    // No sales tax is charged, whatever the Stripe account's default becomes.
+    'automatic_tax[enabled]': 'false',
     success_url: `${env.APP_ORIGIN}/?checkout=done`,
     cancel_url: `${env.APP_ORIGIN}/?checkout=cancelled`,
   });
