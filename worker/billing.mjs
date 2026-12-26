@@ -137,11 +137,13 @@ export async function syncCustomer(env, customerId) {
     }
   }
   const seconds = name => { const v = sub?.[name] ?? sub?.items?.data?.[0]?.[name]; return Number.isFinite(v) ? v * 1000 : null; };
+  // A cancellation is scheduled either way: older API versions set the flag, newer ones set a date.
+  const ending = Boolean(sub?.cancel_at_period_end || Number.isFinite(sub?.cancel_at));
   const paid = sub && ACTIVE.includes(sub.status) ? 1 : 0;
   await env.DB.prepare(`
     UPDATE users SET stripe_subscription_id = ?2, sub_status = ?3, period_start = ?4, period_end = ?5, cancel_at_period_end = ?6, sub_live = ?8,
       tier = CASE WHEN tier = 'special' THEN 'special' WHEN ?7 = 1 THEN 'paid' ELSE 'free' END
-    WHERE id = ?1`).bind(user.id, sub?.id ?? null, sub?.status ?? null, seconds('current_period_start'), seconds('current_period_end'), sub?.cancel_at_period_end ? 1 : 0, paid, liveMode(env) ? 1 : 0).run();
+    WHERE id = ?1`).bind(user.id, sub?.id ?? null, sub?.status ?? null, seconds('current_period_start'), ending ? seconds('cancel_at') ?? seconds('current_period_end') : seconds('current_period_end'), ending ? 1 : 0, paid, liveMode(env) ? 1 : 0).run();
   return sub;
 }
 

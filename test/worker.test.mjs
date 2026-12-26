@@ -539,6 +539,17 @@ test('renewal, failed payment, cancellation, refund and dispute each do the righ
   await t.stripeEvent('customer.subscription.updated', { customer: who.cus });
   let me = (await t.call('GET', '/api/me', { as: who })).data;
   assert.deepEqual([me.tier, me.subscription.cancelAtPeriodEnd], ['paid', true]);
+  // Stripe's current portal schedules the cancellation as a date and leaves the flag false.
+  const endsAt = Math.floor(Date.now() / 1000) + 20 * 86400;
+  t.setSub(who.cus, { cancel_at_period_end: false, cancel_at: endsAt, metadata: { user_id: who.id } });
+  await t.stripeEvent('customer.subscription.updated', { customer: who.cus });
+  me = (await t.call('GET', '/api/me', { as: who })).data;
+  assert.deepEqual([me.tier, me.subscription.cancelAtPeriodEnd, me.subscription.periodEnd], ['paid', true, endsAt * 1000]);
+  // Undoing the cancellation in the portal clears it.
+  t.setSub(who.cus, { cancel_at_period_end: false, cancel_at: null, metadata: { user_id: who.id } });
+  await t.stripeEvent('customer.subscription.updated', { customer: who.cus });
+  me = (await t.call('GET', '/api/me', { as: who })).data;
+  assert.equal(me.subscription.cancelAtPeriodEnd, false);
 
   // A failed renewal pauses access; paying brings it back.
   t.setSub(who.cus, { status: 'past_due', metadata: { user_id: who.id } });
