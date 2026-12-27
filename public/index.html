@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Epsilon Game Review</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2315171a'/><text x='16' y='24' font-size='24' font-family='serif' text-anchor='middle' fill='%23eceef1'>ε</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231e1d1a'/><text x='16' y='24' font-size='24' font-family='serif' font-weight='bold' text-anchor='middle' fill='%2381b64c'>ε</text></svg>">
 <link rel="stylesheet" href="vendor/chessground/chessground.base.css">
 <link rel="stylesheet" href="vendor/chessground/chessground.cburnett.css">
 <link rel="stylesheet" href="css/style.css">
@@ -27,7 +27,10 @@
 </header>
 
 <main id="start">
-  <h1>Review your chess games</h1>
+  <div class="hero">
+  <div class="hero-copy">
+  <h1>Review your <em>chess</em> games</h1>
+  <p class="lede">See where each game turned. Every move is graded by Stockfish, and your mistakes are explained in plain language.</p>
   <form id="user-form">
     <label for="username">chess.com username</label>
     <div class="row">
@@ -48,9 +51,20 @@
       </div>
     </form>
   </details>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div id="hero-board"></div>
+    <div class="hero-note"><span class="badge b-brilliant">!!</span><p><b>Qb8+ is brilliant</b>White gives up the queen. After Nxb8, Rd8 is checkmate.</p></div>
+  </div>
+  </div>
   <p id="start-message" role="status"></p>
   <ul id="games"></ul>
   <button id="more" type="button" hidden>Load older games</button>
+  <ul class="points">
+    <li><span class="badge b-best" aria-hidden="true">★</span><h2>Every move graded</h2><p>From brilliant to blunder, with an accuracy score for both players and a graph of who was winning.</p></li>
+    <li><span class="badge b-mistake" aria-hidden="true">?</span><h2>Mistakes explained</h2><p>What the move allowed, what to play instead, and a habit that would have caught it.</p></li>
+    <li><span class="badge b-great" aria-hidden="true">!</span><h2>Try it again</h2><p>Go back to the position where it went wrong and find the better move yourself.</p></li>
+  </ul>
 </main>
 
 <main id="review" hidden>

@@ -383,6 +383,14 @@ function showStart() {
   $('start').hidden = false;
 }
 $('home').addEventListener('click', showStart);
+
+// The board on the start page: Morphy's queen sacrifice from the Opera Game, 1858. Decoration only.
+const heroGround = Chessground($('hero-board'), {
+  fen: '4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16', viewOnly: true, coordinates: false,
+  drawable: { enabled: false, brushes: { brilliant: { key: 'brilliant', color: QUALITY.brilliant, opacity: 0.85, lineWidth: 9 } } },
+});
+heroGround.setAutoShapes([{ orig: 'b3', dest: 'b8', brush: 'brilliant' }, marker('b8', 'brilliant')]);
+new ResizeObserver(() => heroGround.redrawAll()).observe($('hero-board'));
 $('flip').addEventListener('click', () => { if (s) { s.flipped = !s.flipped; render(); } });
 
 const fenAt = ply => (ply === 0 ? s.game.startFen : s.game.moves[ply - 1].after);
@@ -466,6 +474,7 @@ function renderPlayers() {
   const strip = (node, c) => {
     const p = c === 'w' ? s.entry.white : s.entry.black;
     const clock = s.game.moves.slice(0, s.ply).findLast(m => m.color === c)?.clock;
+    node.dataset.side = c; // the stylesheet gives each side its own chip and clock face
     node.replaceChildren(
       el('span', {}, p.name, p.rating ? el('span', { class: 'rating' }, ` ${p.rating}`) : null),
       clock ? el('span', { class: 'clock' }, clock) : '');
@@ -598,9 +607,9 @@ function renderGraph() {
     ? `<line x1="${x(i + 1)}" x2="${x(i + 1)}" y1="${y(i + 1)}" y2="${y(i + 1)}" stroke="${QUALITY[m.cls]}" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` : '')).join('');
   // Only numbers and fixed colours go into this markup.
   box.innerHTML = `<svg viewBox="0 0 400 ${H}" preserveAspectRatio="none" role="img" aria-label="Evaluation through the game. The light area is White's share; click to jump to a move.">
-    <rect width="400" height="${H}" fill="#14171a"/>
-    ${known ? `<polygon points="0,${H} ${points} ${x(known - 1).toFixed(1)},${H}" fill="#f1f1ea"/>` : ''}
-    <line x1="0" x2="400" y1="${H / 2}" y2="${H / 2}" stroke="#7d868c" stroke-opacity=".7" vector-effect="non-scaling-stroke"/>
+    <rect width="400" height="${H}" fill="#121110"/>
+    ${known ? `<polygon points="0,${H} ${points} ${x(known - 1).toFixed(1)},${H}" fill="#f1eee2"/>` : ''}
+    <line x1="0" x2="400" y1="${H / 2}" y2="${H / 2}" stroke="#7d796f" stroke-opacity=".8" vector-effect="non-scaling-stroke"/>
     ${dots}<line x1="${x(s.ply)}" x2="${x(s.ply)}" y1="0" y2="${H}" stroke="#81b64c" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
   box.firstChild.addEventListener('click', e => {
     const r = e.currentTarget.getBoundingClientRect();
